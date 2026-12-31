@@ -1,5 +1,5 @@
-# +help: the pages are the attributes HELP_<NAME> of the systems, "command|summary|more|more..."
-# The same format, on a room or a thing, makes the local help: +help here
+# $help: the pages are the attributes HELP_<NAME> of the systems, "command|summary|more|more..."
+# The same format, on a room or a thing, makes the local help: $help here
 
 @object help "Help"
 @in master
@@ -7,13 +7,13 @@
 @powers long_fingers
 @parent system
 &TITLE Help
-&C_HELP $+help:@pemit %#=[u(INDEX)]
-&C_TOPIC $+help *:@pemit %#=[ifelse(t(match(here room,%0)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,edit(%0,+,)),%0,%l))]
-&LINK [clickable(+help [lcstr(edit(after(%0,_),_,%b))],[lcstr(edit(after(%0,_),_,%b))])]
+&C_HELP $$help:@pemit %#=[u(INDEX)]
+&C_TOPIC $$help *:@pemit %#=[ifelse(t(match(here room,%0)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,edit(%0,+,)),%0,%l))]
+&LINK [clickable($help [lcstr(edit(after(%0,_),_,%b))],[lcstr(edit(after(%0,_),_,%b))])]
 &INDEX
   [u(#{core}/HEAD,The commands of [config(mush_name)])]
   [iter(ulocal(COMMON,%l),u(LINE,%i0,get(%i0/COMMON_PAGES)),%b,@@)][iter(get(#{core}/SYSTEMS),u(LINE,%i0,get(%i0/TITLE)),%b,@@)]
-  [u(#{core}/FOOT)]%rType [u(#{core}/KEY,+help <name>)] to read a page, [u(#{core}/KEY,+help here)] for the place where you are.
+  [u(#{core}/FOOT)]%rType [u(#{core}/KEY,$help <name>)] to read a page, [u(#{core}/KEY,$help here)] for the place where you are.
   %rThe manual of the server is: help
 &LINE %r[u(#{core}/KEY,ljust(left(%1,23),24))][wrap(iter(lattr(%0/HELP_*),u(LINK,%i0),%b,%,%b),54,left,,,24)]
 # A parent of rooms can have commands that are the same everywhere: with COMMON_PAGES, their title, they go to the index
@@ -22,7 +22,7 @@
 &ALL [iter(get(#{core}/SYSTEMS),iter(lattr(%i0/HELP_%0),%i1/%i0),%b,%b)]
 &TOPIC
   [setq(0,trim(squish(u(ALL,%0) [ulocal(LOCAL_PAGES,%2,%0)])))][ifelse(words(%q0),,setq(0,ulocal(LOCAL_PAGES,%2,%0*)))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,%0*)))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,*%0*)))))]
-  [switch(words(%q0),0,There is no page about "%1". Type +help for the list.,
+  [switch(words(%q0),0,There is no page about "%1". Type $help for the list.,
   1,u(PAGE,get(%q0),after(%q0,/)),
   u(#{core}/HEAD,Several pages)[iter(%q0,%r[u(ROW,get(%i0))],%b,@@)])]
 &PAGE
@@ -37,13 +37,13 @@
 &LOCAL
   [setq(0,setdiff(ulocal(PLACES,%0),ulocal(COMMON,%0)))][u(#{core}/HEAD,name(%0))]
   [ifelse(words(%q0),iter(%q0,%r[u(#{core}/DIM,name(%i0))][iter(lattr(%i0/HELP_*),%r[u(ROW,get(%i1/%i0))],%b,@@)],%b,@@),%r%b%bNo special command here.)]
-&HELP_HELP +help <name>
+&HELP_HELP $help <name>
   read a page about the commands of this game
-  +help alone gives the list. The first letters of a name are enough.
-  +help here: the commands of the place where you are, when its builder wrote some. +help <name> reads their pages too.
+  $help alone gives the list. The first letters of a name are enough.
+  $help here: the commands of the place where you are, when its builder wrote some. $help <name> reads their pages too.
   A builder adds a page to a room or a thing with: &HELP_DOOR here=knock <how>|knock at the door|Any other paragraph. The bars separate the command, its summary, and the paragraphs. If the game cannot read it, add: @set here/HELP_DOOR=visual
-  The parent of several rooms can have pages too. With &COMMON_PAGES <parent>=<title>, its pages are in the list of +help, and no longer in +help here.
-&HELP_MUDCORE +help mudcore
+  The parent of several rooms can have pages too. With &COMMON_PAGES <parent>=<title>, its pages are in the list of $help, and no longer in $help here.
+&HELP_MUDCORE $help mudcore
   credits and copyright of these commands
   MudCore was made and maintained by Lydia Leong (Amberyl) from 1995 to 2004: Copyright (C) 1995-2004 by Lydia Leong. A fairly significant portion of it included concepts and code derived from the work of others, and changes made by other people, including: Ken Bartlett (Kynn), John Batzel (Tiercel@PernMUSH), Joshua Bell (Tash@NarniaMUSH), Jean Marie Diaz (Ambar), Carol Gaupp (Brandy@CrystalMUSH), Mark Grundy (Meg@AmberMUSH), Fred Hicks (Iago), Jon Kull (F'jon@PernMUSH), and Jeff Vance (Drake@AmberMUSH). It derived from the globals collections of PernMUSH, AmberMUSH, Pax Magica, and Blood of Amber.
   MudCore 2 is a new writing of it for TinyMUSH 4, by the TinyMUSH team.

@@ -8,7 +8,7 @@
 &TITLE Voices and names
 &C_MUTTER $+mutter *=*:@pemit %#=[u(MUTTER,ulocal(TARGETS,before(%0,/)),ulocal(TARGETS,after(%0,/)),%1,%0)]
 &C_SHOUT $+shout *:@pemit %#=[u(SHOUT,%l,%0)]
-&C_NAME $+name:@pemit %#=[ifelse(strlen(ulocal(OWN,%#)),Others hear: [ulocal(OWN,%#)]. Type +name/off to be %N again.,Others hear your own name. See: +help name)]
+&C_NAME $+name:@pemit %#=[ifelse(strlen(ulocal(OWN,%#)),Others hear: [ulocal(OWN,%#)]. Type +name/off to be %N again.,Others hear your own name. See: $help name)]
 &C_NAME_SET $+name *:@pemit %#=[u(SET_NAME,squish(trim(stripansi(%0))))]
 &C_NAME_OFF $+name/off:@pemit %#=[set(me,DT_[u(#{core}/ID,%#)]:)]You are %N again.
 &C_NAME_WHO $+name/who:@pemit %#=[setq(0,trim(squish(iter(ulocal(#{core}/PEOPLE,%l),ifelse(strlen(ulocal(OWN,%i0)),%i0,)))))][ifelse(words(%q0),iter(%q0,[ulocal(OWN,%i0)] is [name(%i0)],%b,%r),Everybody here uses their own name.)]

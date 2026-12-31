@@ -9,7 +9,7 @@
   A quiet hall for those who just arrived in [config(mush_name)]. Before you go out, tell the others who you are. You need two things:
   %r%r[u(STEP,DESC)] A description, what others see when they look at you:%r%b%b%b%b%b%b@desc me=A traveller with a dusty coat.
   %r[u(STEP,SEX)] Your pronouns, with the word male, female, neuter or plural:%r%b%b%b%b%b%b@sex me=plural
-  %r%rThen take the exit: out. There is a manual, "help", and a page for each command of this game, "+help".
+  %r%rThen take the exit: out. There is a manual, "help", and a page for each command of this game, "$help".
 &STEP [ifelse(strlen(get(%#/%0)),ansi(hg,\\[x\\]),ansi(hr,\\[ \\]))]
 &IS_READY/visual [and(strlen(get(%0/DESC)),strlen(get(%0/SEX)))]
 &HELP_OUT out|leave the arrival hall|The exit opens when you have a description and pronouns. The room itself tells you how.

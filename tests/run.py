@@ -73,7 +73,7 @@ def start(source, port, folder, flat=None, settings=""):
         (game / name).mkdir()
 
     text = (game / "configs/netmush.conf").read_text()
-    text = re.sub(r"(?m)^(helpfile\s+\+help|port|ipv6|module|\w+_port)\b.*$", "", text.replace(str(source), str(game)))
+    text = re.sub(r"(?m)^(port|ipv6|module|\w+_port)\b.*$", "", text.replace(str(source), str(game)))
     (game / "configs/netmush.conf").write_text(f"{text}\nport {port}\nplayer_queue_limit 1000\ncommand_quota_max 100000\ncommand_quota_increment 100000\n{settings}\n")
     command = ["./netmush", "-d"] + (["--load-flatfile", str(flat)] if flat else []) + ["configs/netmush.conf"]
     server = subprocess.Popen(command, cwd=game, stdin=subprocess.DEVNULL, stdout=open(folder / "log", "w"), stderr=subprocess.STDOUT)
@@ -103,11 +103,11 @@ def scenes(wizard, port, number):
     wizard.command(f"@chown {room}=*Joe")
 
     yield "help"
-    joe.see("+help", "Wardrobe", "Doors", r"where, finger")
-    joe.see("+help who", r"\+who\n", "connected")
-    joe.see("+help mudcore", "Lydia Leong")
-    joe.see("+help nothing at all", "no page")
-    joe.see("+help place", "Several pages")
+    joe.see("$help", "Wardrobe", "Doors", r"where, finger")
+    joe.see("$help who", r"\+who\n", "connected")
+    joe.see("$help mudcore", "Lydia Leong")
+    joe.see("$help nothing at all", "no page")
+    joe.see("$help place", "Several pages")
 
     yield "people"
     joe.see("+who", "Joe", "Ann", r"\d players connected")
@@ -131,20 +131,20 @@ def scenes(wizard, port, number):
 
     yield "help of a place"
     joe.command("&HELP_TAP here=tap|open the tap")
-    ann.see("+help here", "No special command")
+    ann.see("$help here", "No special command")
     joe.command("@set here/HELP_TAP=visual")
-    ann.see("+help here", "open the tap")
-    ann.see("+help tap", "open the tap")
+    ann.see("$help here", "open the tap")
+    ann.see("$help tap", "open the tap")
     common = wizard.value("create(Bar Parent,10)")
     wizard.command(f"@parent {common}={number('room_parent')}")
     wizard.command(f"&HELP_SONG {common}=song|sing")
     wizard.command(f"@set {common}=VISUAL")
     wizard.command(f"@set {common}=PARENT_OK")
     joe.command(f"@parent here={common}")
-    ann.see("+help here", "sing", "open the tap")
+    ann.see("$help here", "sing", "open the tap")
     wizard.command(f"&COMMON_PAGES {common}=In every bar")
-    ann.see("+help here", "open the tap", no=["sing"])
-    ann.see("+help", r"In every bar +song", r"Doors +knock")
+    ann.see("$help here", "open the tap", no=["sing"])
+    ann.see("$help", r"In every bar +song", r"Doors +knock")
 
     yield "looks"
     ann.see("look", r"--=\[ Bar \]=--", "People: .*Joe")
@@ -325,7 +325,7 @@ def scenes(wizard, port, number):
     code = "x%[pemit%(%%#,CODE%[add%(40,2%)%]%)%]%[add%(40,2%)%];@pemit %%#=CODE%[add%(40,2%)%]},{@pemit %%#=CODE%[add%(40,2%)%]"
     wizard.command(f"@tel *Ann={room}")
 
-    for text in ("+help {}", "+who {}", "+where {}", "+finger {}", "+finger/set plan={}", "+finger/set {}=x", "+finger/clear {}", "+finger joe", "+last {}",
+    for text in ("$help {}", "+who {}", "+where {}", "+finger {}", "+finger/set plan={}", "+finger/set {}=x", "+finger/clear {}", "+finger joe", "+last {}",
                  "+place/add {}=1", "+places", "+place {}", "+join {}", "+join 2", "+tt {}", "+depart", "+place/remove {}", "+view/set hole={}", "+view/set {}=x",
                  "+view", "+view hole", "+view {}", "+view/set hole=", "+ds/save hat={}", "+ds/save {}=x", "+ds/wear {}", "+ds/wear hat", "+ds", "+ds/show hat", "+ds/show {}",
                  "+ds/add {}", "+ds/off {}", "+ds/delete {}", "+name {}", "+name", "+name/who", "+name {{{}", "say {}", "+name/off", "+mutter ann={}", "+mutter ann=<{}>", "+mutter ann=:{}", "+mutter {}=x",

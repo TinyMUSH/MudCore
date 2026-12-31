@@ -11,7 +11,7 @@ You need TinyMUSH 4.0.0.1542 or later, and Python 3.10 or later to build MudCore
    python3 build.py flatfile mudcore.flat
    ```
 
-3. In `configs/netmush.conf`, remove the line `helpfile +help plushelp`, which would hide the `+help` of MudCore. Add the settings of step 2 at the end.
+3. Add the settings of step 2 at the end of `configs/netmush.conf`.
 4. From the directory of the game, load the database. **It replaces the database of this game:**
 
    ```bash
@@ -35,8 +35,7 @@ The character `MudCore` owns the objects. Nobody can log in with it.
    ```
 
 4. The installer prints the lines that a wizard must type: they put the commands in the master room, and give them the power `long_fingers`.
-5. Remove `helpfile +help plushelp` from the configuration, and restart.
-6. Put back the quota: `@admin command_quota_increment=1`
+5. Put back the quota: `@admin command_quota_increment=1`
 
 To update MudCore, take its new sources and do step 3 again. The installer finds its objects, changes their attributes, and keeps the data of the players. The attributes that you added are kept too, but not your changes in those of MudCore, except the colors if you set them in the sources.
 

@@ -6,7 +6,7 @@ It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. 
 
 | System | Commands |
 |---|---|
-| Help of the game, and of each place | `+help`, `+help here` |
+| Help of the game, and of each place | `$help`, `$help here` |
 | People | `+who`, `+where`, `+finger`, `+last` |
 | Places in a room: tables, corners | `+places`, `+join`, `+tt`, `+depart` |
 | Views and details | `+view`, `+detail` |
@@ -38,4 +38,4 @@ python3 build.py install my.game.address 6250 Builder       # a game that exists
 
 ## License
 
-MudCore is Copyright (C) 1995-2004 by Lydia Leong. [LICENSE](LICENSE) is her notice: free to copy, use and change, not for profit, and the page `+help mudcore` must remain.
+MudCore is Copyright (C) 1995-2004 by Lydia Leong. [LICENSE](LICENSE) is her notice: free to copy, use and change, not for profit, and the page of credits, now `$help mudcore`, must remain.

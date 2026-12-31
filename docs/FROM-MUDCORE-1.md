@@ -20,7 +20,8 @@
 |---|---|
 | `tt`, `places`, `join`, `depart` | `+tt`, `+places`, `+join`, `+depart` |
 | `update <place>/name=...` | `+place/add`, `+place/remove` |
-| `+lhelp`, `LH_*` | `+help here`, `HELP_*` on the place |
+| `+help` | `$help`. `+help` is free for the files of the server |
+| `+lhelp`, `LH_*` | `$help here`, `HELP_*` on the place |
 | `+ds save`, `+ds wear`... | `+ds/save`, `+ds/wear`... |
 | `+org/...`, `+roster`, `+rwho` | `+group/...`, `+group`, `+gwho` |
 | `&TN me=<name>` | `+name <name>` |
