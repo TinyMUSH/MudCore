@@ -1,5 +1,7 @@
 MudCore 2 is a derived work of MudCore, by Lydia Leong. It is distributed with
-its notice, which applies to the whole package:
+its notice, which applies to the whole package. The command that shows the
+credits, '+help mudcore' in MudCore 1, is changed with the agreement of the
+author:
 
 COPYRIGHT NOTICE
 
@@ -10,7 +12,7 @@ This software may be freely copied, distributed, utilized, and modified,
 subject to the following restrictions:
 
 1. Any use of the material in this package, save for the Places and Mail
-   code, must contain the HELP_MUDCORE (accessible via '+help mudcore')
+   code, must contain the HELP_MUDCORE (accessible via '$help mudcore')
    message within the game. Any redistribution of this package must 
    contain this copyright notice in full.
 
