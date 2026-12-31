@@ -103,11 +103,20 @@ def scenes(wizard, port, number):
     wizard.command(f"@chown {room}=*Joe")
 
     yield "help"
-    joe.see("$help", "Wardrobe", "Doors", r"where, finger")
+    joe.see("$help", "Wardrobe", "Doors", r"\$where, \$finger", r"\$group/add")
     joe.see("$help who", r"\$who\n", "connected")
     joe.see("$help mudcore", "Lydia Leong")
     joe.see("$help nothing at all", "no page")
     joe.see("$help place", "Several pages")
+    joe.see("$help $group/add", r"Help: \$group/add")
+    joe.see("$help ds", r"Help: \$ds")
+    joe.see("$help help", r"<how>\|knock at the door\|Any")
+    joe.see("$help $group/join", r"Help: \$groups")
+    # Each name of the list opens its page
+    code = number("help")
+    for label in joe.value(f"iter(get({number('core')}/SYSTEMS),iter(lattr(%i0/HELP_*),u({code}/LABEL,get(%i1/%i0),%i0),%b,|),%b,|)").split("|"):
+        if label:
+            joe.see(f"$help {label}", "Help: " + re.escape(label) + r" \]=")
 
     yield "people"
     joe.see("$who", "Joe", "Ann", r"\d players connected")
@@ -144,9 +153,9 @@ def scenes(wizard, port, number):
     ann.see("$help here", "sing", "open the tap")
     wizard.command(f"&COMMON_PAGES {common}=In every bar")
     ann.see("$help here", "open the tap", no=["sing"])
-    ann.see("$help", r"In every bar +song", r"Doors +knock")
+    ann.see("$help", r"In every bar +song", r"Doors +\$knock")
 
-    ann.see("$help $who", "Help: who")
+    ann.see("$help $who", r"Help: \$who")
     ann.see("+who", "Huh")
     joe.command("@create Old Bell")
     joe.command("&HELP Old Bell=Ring it with: ring [add(1,1)]|Once is enough")
@@ -163,7 +172,7 @@ def scenes(wizard, port, number):
     joe.command("@set Old Bell/HELP_RING=visual")
     joe.see("$help bell", "Once is enough", "ring bell +make a loud sound")
     joe.see("$help ring", "make a loud sound")
-    ann.see("$help who", "Help: who")
+    ann.see("$help who", r"Help: \$who")
     joe.command("@destroy/instant Old Bell")
 
     yield "looks"

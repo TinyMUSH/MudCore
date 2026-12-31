@@ -197,7 +197,7 @@
   $zone/move <zone>=<other zone> puts it inside another one, and $zone/move <zone>=nowhere takes it out. $zone/delete <zone>.
   $rank/names <zone>=<name>|<name>|<name>: its ranks, from the lowest. Without its own, a zone has those of the zone above. To go back to them: $rank/names <zone>=above
   $rank/chiefs <zone>=<rank>: from which rank the members can manage the zone. At the beginning, only the highest.
-&HELP_ZONE_CODE $zone in your code
+&HELP_ZONE_CODE zone in your code
   open a door or keep a seat for the members of a zone
   For a member: [u(#{zones}/IS_MEMBER,<player>,<zone>)]. For a rank: [u(#{zones}/AT_LEAST,<player>,<rank>,<zone>)]. RANK_OF gives the number of the rank, and TITLE_OF its name.
   Without a zone, it is the one where the player is.
