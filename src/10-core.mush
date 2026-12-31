@@ -59,6 +59,7 @@
 # What is in a room. A room that MudCore cannot examine tells it with its parent
 &CONTENTS [setq(0,lcon(%0))][switch(%q0,#-1*,trim(squish(u(%0/ROOM_CONTENTS))),%q0)]
 &EXITS [setq(0,lexits(%0))][switch(%q0,#-1*,trim(squish(u(%0/ROOM_EXITS))),%q0)]
+&PARENTS [setq(0,setdiff(lparent(%0),%0))][ifelse(or(not(words(%q0)),strmatch(%q0,#-1*)),setdiff(squish(u(%0/ROOM_PARENTS)),%0),%q0)]
 &IS_AWAKE [and(hastype(%0,PLAYER),hasflag(%0,CONNECTED))]
 &PEOPLE [setunion(filter(IS_AWAKE,ulocal(CONTENTS,%0)),trim(squish(iter(lwho(),ifelse(strmatch(loc(%i0),%0),%i0,)))))]
 # Somebody of this room, by the first letters of the name: %0 the room, %1 the name

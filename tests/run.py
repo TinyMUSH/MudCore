@@ -135,6 +135,16 @@ def scenes(wizard, port, number):
     joe.command("@set here/HELP_TAP=visual")
     ann.see("+help here", "open the tap")
     ann.see("+help tap", "open the tap")
+    common = wizard.value("create(Bar Parent,10)")
+    wizard.command(f"@parent {common}={number('room_parent')}")
+    wizard.command(f"&HELP_SONG {common}=song|sing")
+    wizard.command(f"@set {common}=VISUAL")
+    wizard.command(f"@set {common}=PARENT_OK")
+    joe.command(f"@parent here={common}")
+    ann.see("+help here", "sing", "open the tap")
+    wizard.command(f"&COMMON_PAGES {common}=In every bar")
+    ann.see("+help here", "open the tap", no=["sing"])
+    ann.see("+help", r"In every bar +song", r"Doors +knock")
 
     yield "looks"
     ann.see("look", r"--=\[ Bar \]=--", "People: .*Joe")
