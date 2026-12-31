@@ -18,7 +18,7 @@
 &C_CLEAR $+finger/clear *:@pemit %#=[u(SET,u(FIELD,%0),%0,)]
 &C_LAST $+last *:@pemit %#=[u(LAST_SEEN,u(#{core}/PLAYER,%0))]
 &ACONNECT @switch/now [u(#{core}/ONLINE,%#)]=1,{think set(me,DL_[u(#{core}/ID,%#)]:[secs()])}
-&ADISCONNECT @switch/now [or(hasflag(%#,DARK),hasflag(%#,CONNECTED))]=0,{think set(me,DL_[u(#{core}/ID,%#)]:[secs()])}
+&ADISCONNECT @switch/now [or(not(hastype(%#,PLAYER)),hasflag(%#,DARK),hasflag(%#,CONNECTED))]=0,{think set(me,DL_[u(#{core}/ID,%#)]:[secs()])}
 &PLACE [setq(0,loc(%0))][ifelse(and(findable(%#,%0),t(%q0)),name(%q0),-)]
 &WHO
   [u(#{core}/HEAD,%1)]%r[u(#{core}/DIM,[ljust(Name,21)][rjust(On for,8)][rjust(Idle,8)]%b%b%bPlace)]

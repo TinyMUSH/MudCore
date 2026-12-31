@@ -1,0 +1,41 @@
+# MudCore 2
+
+A starting game for [TinyMUSH 4](https://github.com/TinyMUSH/TinyMUSH): the commands, the parents and the first rooms that most games need, written in softcode. You can begin a new game with it, or add it to a game that exists.
+
+It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. TinyMUSH 4 now does by itself a part of what MudCore 1 did: this part is gone. What remains uses the new functions of the server.
+
+| System | Commands |
+|---|---|
+| Help of the game, and of each place | `+help`, `+help here` |
+| People | `+who`, `+where`, `+finger`, `+last` |
+| Places in a room: tables, corners | `+places`, `+join`, `+tt`, `+depart` |
+| Views and details | `+view`, `+detail` |
+| Wardrobe: descriptions in pieces | `+ds` |
+| Voices and names | `+mutter`, `+shout`, `+name` |
+| Ways | `+compass`, `+path`, `+go` |
+| Doors and keys | `+lock`, `+unlock`, `+knock`, `+keys` |
+| Groups of players | `+groups`, `+group`, `+gwho` |
+| Friends, and the usual hours of the game | `+watch`, `+online` |
+| Life of the places | `+ambience` |
+| Comments for the builders | `+comment`, `+comments` |
+| Rooms that exist only while somebody is there | `+room` |
+
+There are also parents for the rooms, the exits and the doors, and an arrival hall where new players describe themselves.
+
+**No object of MudCore is a wizard.** They belong to an ordinary character, and those with commands only have the power `long_fingers`, to answer players in other rooms. The data of the players are kept on the objects of MudCore.
+
+## Start
+
+```bash
+python3 build.py flatfile mudcore.flat                      # a new game
+python3 build.py install my.game.address 6250 Builder       # a game that exists
+```
+
+[INSTALL.md](docs/INSTALL.md) has the rest: the settings, and what a wizard must type.
+
+- [FROM-MUDCORE-1.md](docs/FROM-MUDCORE-1.md): where each command of MudCore 1.4 went
+- [SOURCES.md](docs/SOURCES.md): how to change MudCore, and its rules
+
+## License
+
+MudCore is Copyright (C) 1995-2004 by Lydia Leong. [LICENSE](LICENSE) is her notice: free to copy, use and change, not for profit, and the page `+help mudcore` must remain.

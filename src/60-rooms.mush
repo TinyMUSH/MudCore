@@ -35,7 +35,7 @@
   The room cannot be made here.)],The room cannot be made: %q3)]
 &IS_EMPTY [not(words(ulocal(#{core}/PEOPLE,%0)))]
 &TICK @dolist/now [v(ROOMS)]={@switch/now [ulocal(IS_EMPTY,before(##,:))]=1,{@trigger/now me/REMOVE=##}}
-&REMOVE @dolist/now [lcon(before(%0,:))]={@tel ##=[before(after(%0,:),:)]};think set(me,ROOMS:[remove(v(ROOMS),%0)]);@destroy/override [after(after(%0,:),:)];@destroy/override [before(%0,:)]
+&REMOVE @dolist/now [lcon(before(%0,:))]={@tel ##=[before(after(%0,:),:)]};think set(me,ROOMS:[remove(v(ROOMS),%0)]);@destroy/override/instant [after(after(%0,:),:)];@destroy/override/instant [before(%0,:)]
 &HELP_ROOM +room
   find a room that exists only while somebody is there
   In some places there are more doors than anybody ever counted. +room opens one of them. The room goes away a few minutes after the last visitor.

@@ -71,6 +71,5 @@
 
 # The data of a system are in its attributes D<letter>_<object>_<creation>: once a week, those of destroyed objects go
 &IS_STALE [setq(0,after(%0,_))][not(strmatch(u(#{core}/ID,#[before(%q0,_)]),before(%q0,_)_[before(after(%q0,_),_)]))]
-&CLEAN_DATA @wipe me/[first(filter(IS_STALE,lattr(me/D?_*)))];@switch/now [t(filter(IS_STALE,lattr(me/D?_*)))]=1,{@wait 1=@trigger me/CLEAN_DATA}
 &STARTUP @crondel me;@cron me/CLEAN_WEEK=17 5 * * 0;@switch/now [hasattrp(me,EVERY)]=1,{@cron me/TICK=[v(EVERY)]}
-&CLEAN_WEEK @switch/now [t(filter(IS_STALE,lattr(me/D?_*)))]=1,{@trigger me/CLEAN_DATA}
+&CLEAN_WEEK @dolist/now [filter(IS_STALE,lattr(me/D?_*))]={@wipe me/##}

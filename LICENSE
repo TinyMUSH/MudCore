@@ -1,0 +1,35 @@
+MudCore 2 is a derived work of MudCore, by Lydia Leong. It is distributed with
+its notice, which applies to the whole package:
+
+COPYRIGHT NOTICE
+
+Copyright (C) 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002,
+              2003, 2004, by Lydia Leong.
+
+This software may be freely copied, distributed, utilized, and modified,
+subject to the following restrictions:
+
+1. Any use of the material in this package, save for the Places and Mail
+   code, must contain the HELP_MUDCORE (accessible via '+help mudcore')
+   message within the game. Any redistribution of this package must 
+   contain this copyright notice in full.
+
+2. Users of this software agree to make their best efforts
+   (a) to return to the author any improvements or extensions that they 
+       make, so that these may be included in future releases; and
+   (b) to inform the author of bugs encountered in this software.
+
+3. All materials developed as a consequence of the use of this software
+   shall duly acknowledge such use, in accordance with the usual standards
+   of acknowledging credit in academic research.
+
+4. The author has made no warrantee or representation that the operation
+   of this software will be error-free, and the author is under no 
+   obligation to provide any services, by way of maintenance, update,
+   or otherwise.
+
+5. No part of this software may be distributed on any published collection
+   of software (such as on a CD-ROM of shareware), nor may any portion of
+   the code be published in a medium other than that which is freely
+   accessible electronically, nor used on any MUD run for-profit,
+   without obtaining prior permission from the author.

@@ -31,6 +31,8 @@
 &LIST
   [setq(1,ulocal(NUMBERS,%0))][ifelse(words(%q1),[u(#{core}/HEAD,Places here)][iter(%q1,%r[u(ROW,%0,%i0)],%b,@@)][u(#{core}/FOOT)]
   %r[u(#{core}/KEY,+join <number>)] to sit down%, [u(#{core}/KEY,+tt <text>)] to talk there%, [u(#{core}/KEY,+depart)] to leave.,There is no special place to sit here.)]
+# For the parent of the rooms
+&BRIEF/visual [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [clickable(+places,%q1)],)]
 &ROW [rjust(%1,3)]. [clickable(+join %1,u(#{core}/CELL,ulocal(NAME_OF,%0,%1),30))] [u(FREE,%0,%1)]
 &FREE
   [setq(5,ulocal(AT,%0,%1))][setq(6,ulocal(SEATS_OF,%0,%1))]

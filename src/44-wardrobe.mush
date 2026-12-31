@@ -29,7 +29,7 @@
   [setq(1,ulocal(STORE,%#))][setq(3,ulocal(WORN))][u(#{core}/HEAD,Your wardrobe)]
   [ifelse(strlen(%q1),iter(u(#{core}/NAMES_OF,%q1),%r[ifelse(t(match(%q3,%i0)),%b*%b,space(3))][clickable(+ds/wear [lcstr(%i0)],u(#{core}/KEY,ljust(lcstr(%i0),20)))] [left(u(#{core}/GET,%q1,%i0),54)],%b,@@),%r%b%bIt is empty. Type: +ds/save coat=A long blue coat.)]
   [u(#{core}/FOOT)]%r* is what you wear. [u(REMINDER)]
-&REMINDER [ifelse(u(USED),,If your description does not use the wardrobe yet, type this line once:%r[u(LINE)])]
+&REMINDER [ifelse(u(USED),,If your description does not use the wardrobe yet%, type this line once:%r[u(LINE)])]
 &SAVE
   [setq(1,ulocal(STORE,%#))][switch(1,not(strlen(%0)),Which name?,not(strlen(%1)),Which text?,gt(strlen(%1),2000),This text is too long.,gt(add(strlen(%q1),strlen(%1)),7000),Your wardrobe is full.,
   gte(words(u(#{core}/NAMES_OF,%q1)),v(MAX)),Your wardrobe is full.,

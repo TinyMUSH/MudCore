@@ -22,7 +22,7 @@
 &ADD [switch(1,not(t(%0)),Who is that?,strmatch(%0,%#),You always know when you come.,gte(words(%1),v(MAX)),You watch enough players already.,[u(KEEP,setunion(%1,%0))]You will be told when [name(%0)] comes and goes.)]
 &REMOVE [ifelse(t(match(%1,%0)),[u(KEEP,setdiff(%1,%0))]You no longer watch [name(%0)].,You do not watch this player.)]
 &WATCHERS [trim(squish(iter(setdiff(lwho(),%0),ifelse(t(match(ulocal(MINE,%i0),%0)),%i0,))))]
-&ACONNECT @switch/now [and(u(#{core}/ONLINE,%#),eq(conn(%#),0),t(words(setr(0,ulocal(WATCHERS,%#)))))]=1,{@pemit/list %q0=[u(#{core}/DIM,%N is here.)]}
+&ACONNECT @switch/now [and(u(#{core}/ONLINE,%#),lt(conn(%#),5),t(words(setr(0,ulocal(WATCHERS,%#)))))]=1,{@pemit/list %q0=[u(#{core}/DIM,%N is here.)]}
 &ADISCONNECT @switch/now [and(not(hasflag(%#,DARK)),not(hasflag(%#,CONNECTED)),t(words(setr(0,ulocal(WATCHERS,%#)))))]=1,{@pemit/list %q0=[u(#{core}/DIM,%N is gone.)]}
 # Four times an hour: one more at this hour, for each player and for all. Position 1 is midnight
 &ZERO [repeat(0%b,23)]0

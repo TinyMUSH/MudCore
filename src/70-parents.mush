@@ -15,6 +15,7 @@
   [setq(0,filter(IS_PLAYER,%0))][setq(1,setdiff(%0,%q0))]
   [ifelse(words(%q0),[ansi(v(COLOR_LABEL),People:)] [iter(%q0,u(LINK,%i0,v(COLOR_NAME))[ifelse(gt(idle(%i0),600),%b%(idle%),)],%b,%,%b)],)]
   [ifelse(words(%q1),[ifelse(words(%q0),%r,)][ansi(v(COLOR_LABEL),You see:)] [iter(%q1,u(LINK,%i0,v(COLOR_THING)),%b,%,%b)],)]
+  [setq(2,trim([u(#{places}/BRIEF,num(me))]|[u(#{views}/BRIEF,num(me))],b,|))][ifelse(strlen(%q2),[ifelse(words(%0),%r,)][edit(%q2,|,%r)],)]
 # &EXITS_AS here=compass shows them around a compass
 &EXITFORMAT
   [switch(lcstr(v(EXITS_AS)),compass,u(#{way}/COMPASS,%0),[ansi(v(COLOR_LABEL),Exits:)] [iter(%0,u(EXIT,%i0),%b,%,%b)])]

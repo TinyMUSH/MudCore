@@ -29,6 +29,8 @@
   [setq(1,filter(WITH_VIEWS,ulocal(#{core}/CONTENTS,%0)))][setq(2,ulocal(LINKS,%0))]
   [ifelse(or(strlen(%q2),words(%q1)),[u(#{core}/HEAD,Look closer)][ifelse(strlen(%q2),%r%b%b[wrap(%q2,74,left,,,2)],)]
   [iter(%q1,%r%b%b[u(#{core}/PNAME,%i0)]: [ulocal(LINKS,%i0,name(%i0)/)],%b,@@)][u(#{core}/FOOT)]%rType: +view <name>,There is nothing more to see here.)]
+# For the parent of the rooms: a line under the contents
+&BRIEF/visual [setq(2,ulocal(LINKS,%0))][ifelse(strlen(%q2),Look closer: %q2,)]
 &VIEW
   [switch(1,not(t(%0)),You do not see that here.,not(strlen(%1)),[name(%0)]: [setq(2,ulocal(LINKS,%0,name(%0)/))][ifelse(strlen(%q2),%q2,nothing more to see)],
   [setq(2,first(grab(ulocal(ALL,%0),%1*)))][ifelse(strlen(%q2),ulocal(TEXT,%0,%q2),You do not see that here.)])]

@@ -301,7 +301,7 @@ class Game:
 
     def value(self, text):
         """The value of an expression."""
-        return " ".join(self.command(f"think <<{text}>>")).partition("<<")[2].rpartition(">>")[0]
+        return " ".join(self.command(f"think <<[{text}]>>")).partition("<<")[2].rpartition(">>")[0]
 
 
 def install(game, objects, say=print):
@@ -337,14 +337,18 @@ def install(game, objects, say=print):
         for name in set(game.value(f"get({number}/{NAMES})").split()) - set(attributes):
             game.command(f"&{name} {number}=")
 
-        for name, (value, flags) in attributes.items():
-            text = resolve(value, numbers, objects)
+        texts = {name: resolve(value, numbers, objects) for name, (value, _) in attributes.items()}
+
+        for name, text in texts.items():
             game.command(f"&{name} {number}={text}")
 
-            for flag in filter(None, flags.split(",")):
+            for flag in filter(None, attributes[name][1].split(",")):
                 game.command(f"@set {number}/{name}={flag}")
 
-            if game.value(f"strlen(get({number}/{name}))") != str(len(text)):
+        lengths = game.value(f"iter({' '.join(texts)},strlen(get({number}/%i0)))").split()
+
+        for (name, text), length in zip(texts.items(), lengths, strict=True):
+            if length != str(len(text)):
                 sys.exit(f"{number}/{name} was not set as it should be.")
 
         for flag in thing.fields["flags"].split():
@@ -358,7 +362,8 @@ def install(game, objects, say=print):
 
         if thing.fields["type"] == "thing":
             if thing.fields["in"] == "master":
-                if not game.value(f"strmatch(loc({number}),config(master_room))") == "1":
+                # Only wizards can read config(master_room): an object is new if its owner still has it
+                if game.value(f"strmatch(loc({number}),num(me))") == "1":
                     wizard.append(f"@tel {number}=[config(master_room)]")
             elif "storage" in numbers and game.value(f"loc({number})") != f"#{numbers['storage']}":
                 game.command(f"@tel {number}=#{numbers['storage']}")
