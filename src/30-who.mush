@@ -41,7 +41,7 @@
 &LAST_SEEN [switch(%0,#-*,Who is that?,[u(#{core}/PNAME,%0)]: [ulocal(SEEN,%0)].)]
 &FINGER
   [switch(%0,#-*,Who is that?,[setq(1,u(#{core}/ID,%0))][u(#{core}/HEAD,name(%0))]%r%b%b[ulocal(SEEN,%0)].
-  [setq(2,u(#{ranks}/TITLE_OF,%0))][ifelse(strlen(%q2),%r[u(#{core}/KEY,ljust(%b%bRank:,14))]%q2,)]
+  [setq(2,ulocal(#{zones}/SERVICE,%0))][ifelse(strlen(%q2),%r[u(#{core}/KEY,ljust(%b%bServes in:,14))][wrap(%q2,62,left,,,14)],)]
   [iter(v(FIELDS),ifelse(hasattr(me,DP_%q1_%i0),%r[u(#{core}/KEY,ljust(%b%b%i0:,14))][wrap(get(me/DP_%q1_%i0),62,left,,,14)],),%b,@@)]
   [u(#{core}/FOOT)][ifelse(strmatch(%0,%#),%rTo tell more: +finger/set plan=I look for a crew.,)])]
 &SET

@@ -22,6 +22,7 @@
 # For MudCore, which cannot look into the rooms of the others
 &ROOM_CONTENTS/visual [iter(lcon(me),ifelse(hasflag(%i0,DARK),,%i0))]
 &ROOM_EXITS/visual [lexits(me)]
+&ROOM_ZONE/visual [zone(me)]
 &ROOM_PARENTS/visual [lparent(me)]
 &IS_PLAYER [hastype(%0,PLAYER)]
 &NAMEFORMAT

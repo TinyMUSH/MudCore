@@ -15,7 +15,7 @@ It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. 
 | Ways | `+compass`, `+path`, `+go` |
 | Doors and keys | `+lock`, `+unlock`, `+knock`, `+keys` |
 | Groups of players | `+groups`, `+group`, `+gwho` |
-| Ranks of the game | `+ranks`, `+rank` |
+| Zones, one inside another, with their members and ranks | `+zones`, `+zone`, `+roster`, `+ranks`, `+rank` |
 | Friends, and the usual hours of the game | `+watch`, `+online` |
 | Life of the places | `+ambience` |
 | Comments for the builders | `+comment`, `+comments` |

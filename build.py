@@ -316,7 +316,8 @@ def install(game, objects, say=print):
     numbers, wizard = {}, {}
 
     for key in objects:
-        found = find(game, key)
+        # An object can have had another key in an older version: @was
+        found = find(game, key) or (find(game, objects[key].fields["was"]) if "was" in objects[key].fields else [])
 
         if len(found) > 1:
             sys.exit(f"Several objects are the {key} of MudCore: {' '.join(found)}. Destroy those that are too many.")
@@ -339,6 +340,9 @@ def install(game, objects, say=print):
     for key, thing in objects.items():
         number = f"#{numbers[key]}"
         attributes = own_attributes(thing)
+
+        if "was" in thing.fields:
+            game.command(f"@name {number}={thing.name}")
 
         for name in set(game.value(f"get({number}/{NAMES})").split()) - set(attributes):
             game.command(f"&{name} {number}=")

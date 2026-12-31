@@ -274,28 +274,129 @@ def scenes(wizard, port, number):
     wizard.see("+group/delete eagles", "Group deleted")
     ann.see("+groups", "no group yet")
 
-    yield "ranks"
-    ranks = number("ranks")
-    ann.see("+ranks", "no ranks yet", no=["rank/names"])
-    ann.see(f"think <[u({ranks}/AT_LEAST,%#,0)][u({ranks}/TITLE_OF,%#)]>", "<0>")
-    ann.see("+rank/names A|B", "Only the staff")
-    wizard.see("+rank/names Visitor|Crew||crew|Section Chief|Commander", "Visitor, Crew, Section Chief, Commander")
-    ann.see("+ranks", "0. Visitor", "3. Commander", "You are: Visitor")
-    ann.see("+rank ann=commander", "Only the staff and .*Commander")
-    wizard.see("+rank joe=sec", "Joe is now: Section Chief")
-    joe.see("@@", "gives you a rank: Section Chief")
+    yield "zones"
+    zones = number("zones")
+    wizard.command(f"@tel me={room}")
+    ann.see("+zones", "no zone yet")
+    ann.see("+zone", "in no zone")
+    ann.see("+zone/create Moon", "Only the staff")
+
+    for name in ("The Moon", "Alpha", "Eagle One"):
+        wizard.see(f"+zone/create {name}", f"Zone created: {name}")
+
+    wizard.see("+zone/create alpha", "This zone exists")
+    wizard.see("+zone/create a/b", "A name begins")
+    wizard.see("+zone/create 1b", "A name begins")
+    wizard.see("+zone/move alpha=the moon", "Alpha is now inside The Moon")
+    wizard.see("+zone/move eagle=alpha", "Eagle One is now inside Alpha")
+    wizard.see("+zone/move the moon=eagle", "cannot be inside itself")
+    wizard.see("+zone/delete alpha", "There are zones inside")
+    alpha = wizard.value(f"u({zones}/FIND,alpha)")
+    wizard.see(f"@chzone {room}={alpha}", "Zone changed")
+    ann.see("+zones", "  The Moon", "     Alpha .*you are here", "        Eagle One")
+    ann.see("+zone", "Alpha", "Inside: +The Moon", "Led by: +nobody", "Zones: +Eagle One", "not a member")
+
+    yield "zone members"
+    ann.see("+ranks", "Alpha has no ranks yet", no=["rank/names"])
+    ann.see("+rank/names here=A|B", "Only the staff")
+    wizard.see("+roster/add alpha=joe", "Joe is now a member of Alpha: Member")
+    wizard.see("+rank joe=1", "no ranks yet")
+    wizard.see("+rank/names alpha=Only", "two ranks at least")
+    wizard.see("+rank/names alpha=Visitor|Crew||crew|Section Chief|Commander", "Visitor, Crew, Section Chief, Commander")
+    joe.see("+ranks", "0. Visitor", "3. Commander +manages", "You are: Visitor")
+    joe.see("+ranks eagle", "They are those of Alpha", "You are: Visitor")
+    joe.see("+roster/add alpha=ann", "You do not manage Alpha")
     wizard.see("+rank joe=9", "no such rank")
     wizard.see("+rank joe=*", "no such rank")
     wizard.see("+rank nobody=crew", "Who is that")
-    wizard.see("+rank joe=3", "Joe is now: Commander")
+    wizard.see("+rank ann=crew", "Ann is not a member of Alpha")
+    wizard.see("+rank alpha/joe=com", "Joe in Alpha: Commander")
+    joe.see("@@", "gives you a rank in Alpha: Commander")
     joe.see("+rank joe=crew", "cannot give up")
-    joe.see("+rank ann=crew", "Ann is now: Crew")
-    ann.see("+rank joe", "Joe: Commander")
-    ann.see("+finger joe", "Rank: +Commander")
-    ann.see(f"think <[u({ranks}/RANK_OF,%#)][u({ranks}/AT_LEAST,%#,crew)][u({ranks}/AT_LEAST,%#,section chief)][u({ranks}/AT_LEAST,%#,nothing)]>", "<1100?>")
-    wizard.see("+rank/names Low|High", "Low, High")
-    ann.see("+ranks", "You are: High")
-    wizard.command(f"&NAMES {ranks}=")
+    joe.see("+roster/remove alpha=me", "cannot give up")
+    joe.see("+roster/add alpha=ann", "Ann is now a member of Alpha: Visitor")
+    joe.see("+rank ann=section", "Ann in Alpha: Section Chief")
+    ann.see("+rank ann=commander", "do not manage")
+    joe.see("+rank/chiefs alpha=section", "Only the staff")
+    wizard.see("+rank/chiefs alpha=section", "managed from the rank: Section Chief")
+    ann.see("+rank ann=commander", "lower than yours")
+    ann.see("+rank joe=crew", "do not have a higher rank than Joe")
+    ann.see("+roster/remove alpha=joe", "do not have a higher rank than Joe")
+    ann.see("+roster/add alpha=wizard", "Wizard is now a member")
+    ann.see("+rank wizard=section", "lower than yours")
+    ann.see("+rank wizard=crew", "Wizard in Alpha: Crew")
+    ann.see("+roster/remove alpha=wizard", "no longer a member")
+    ann.see("+zone", "Led by: +Joe", "Members: +2, 2 connected", "You are: +Section Chief")
+
+    yield "zones inside zones"
+    wizard.see("+rank/names eagle=Passenger|Crew|Pilot", "Passenger, Crew, Pilot")
+    ann.see("+roster/add eagle=ann", "do not manage")
+    joe.see("+roster/add eagle=ann", "Ann is now a member of Eagle One: Passenger")
+    joe.see("+rank eagle/ann=pilot", "Ann in Eagle One: Pilot")
+    joe.see("+roster/remove alpha=ann", "no longer a member of Alpha")
+    joe.see("+roster", "Joe .*Commander .*connected", "Eagle One: Ann")
+    joe.see("+rank ann", r"Ann: Eagle One \(Pilot\)")
+    joe.see("+finger ann", r"Serves in: +Eagle One \(Pilot\)")
+
+    # %#, then the rank, then the zone: Joe commands the ship from above, Ann serves in the base with the ship
+    def code(player, wanted, *calls):
+        player.see("think <" + "".join(f"[u({zones}/{call})]" for call in calls) + ">", f"<{wanted}>")
+
+    code(joe, "0111", "IS_MEMBER,%#,eagle", "IS_MEMBER,%#,alpha", "AT_LEAST,%#,pilot,eagle", "AT_LEAST,%#,commander")
+    code(ann, "1110", "IS_MEMBER,%#,eagle", "IS_MEMBER,%#,the moon", "AT_LEAST,%#,pilot,eagle", "AT_LEAST,%#,visitor,alpha")
+    code(ann, "0002", "AT_LEAST,%#,nothing,eagle", "AT_LEAST,%#,pilot,nowhere", "IS_MEMBER,%#,nowhere", "RANK_OF,%#,eagle")
+    wizard.see("+rank/names eagle=above", "ranks of the zone above")
+    ann.see("+ranks eagle", "You are: Section Chief")
+    ann.see("+roster/remove eagle=me", "no longer a member of Eagle One")
+    wizard.see("+zone/move eagle=nowhere", "in no other zone")
+
+    for name in ("eagle", "alpha", "the moon"):
+        wizard.see(f"+zone/delete {name}", "Zone deleted")
+
+    ann.see("+zone", "in no zone")
+    ann.see("+zones", "no zone yet")
+
+    yield "many zones"
+    costs = []
+
+    for count in range(50):
+        wizard.command(f"+zone/create Zone {count:02}")
+
+        if count:
+            wizard.command(f"+zone/move zone {count:02}=zone {0 if count < 8 else count // 8:02}")
+
+    wizard.see("+zone/create One more", "too many zones")
+    wizard.command("+rank/names zone 00=A|B|C|D")
+    crowd = wizard.value("iter(lnum(60),objid(create(Extra,10,t)))").split()
+    members = "|".join(f"{who[1:].replace(':', '_')}^{turn % 4}" for turn, who in enumerate(crowd))
+    first = wizard.value(f"edit(mid(objid(u({zones}/FIND,zone 00)),1,40),:,_)")
+    wizard.command(f"&DM_{first} {zones}={members}")
+    wizard.see("+roster/add zone 00=ann", "Ann is now a member")
+    wizard.see("+rank zone 00/ann=d", "Ann in Zone 00: D")
+    ann.see("+roster/add zone 49=joe", "Joe is now a member of Zone 49")
+
+    # The server stops at 2500 functions in one command
+    for call in (f"u({zones}/TREE)", f"u({zones}/SHOW,u({zones}/FIND,zone 00))", f"u({zones}/ROSTER,u({zones}/FIND,zone 00))",
+                 f"u({zones}/LIST_RANKS,u({zones}/FIND,zone 49))", f"u({zones}/AT_LEAST,%#,c,zone 49)", f"u({zones}/GIVE,u({zones}/FIND,zone 49),,num(*Joe),1)"):
+        costs.append(wizard.value(f"setq(0,{call})][fcount()"))
+
+        if not costs[-1].isdecimal() or int(costs[-1]) > 2000:
+            raise Failure(f"too many functions for {call}: {costs}")
+
+    print(f"    functions used with 50 zones: {costs}")
+
+    for command, wanted in (("+zones", "Zone 49 .*1 member"), ("+zone zone 00", "Members: +62, 2 connected"), ("+roster zone 00", "and 21 others"), ("+roster zone 00", "Zone 49: Joe"),
+                            ("+ranks zone 49", "You are: +D"), ("+rank joe", r"Zone 49 \(B\)"), (f"think <[u({zones}/AT_LEAST,%#,c,zone 49)]>", "<1>")):
+        ann.see(command, wanted, no=["LIMIT"])
+
+    wizard.command(f"@trigger {zones}/TICK")
+    ann.see("+roster zone 49", "Joe")
+    wizard.command("@dolist " + " ".join(who.split(":")[0] for who in crowd) + "={@destroy/instant ##}")
+    wizard.command(f"@trigger {zones}/TICK")
+    ann.see("+zone zone 00", "Members: +2, 2 connected")
+    wizard.command(f"@dolist [u({zones}/ALL)]={{@destroy/instant ##}}")
+    wizard.command(f"@trigger {zones}/TICK")
+    ann.see("+zones", "no zone yet")
 
     yield "friends and hours"
     ann.see("+watch bill", "Who is that")
@@ -372,11 +473,15 @@ def scenes(wizard, port, number):
                  "+view", "+view hole", "+view {}", "+view/set hole=", "+ds/save hat={}", "+ds/save {}=x", "+ds/wear {}", "+ds/wear hat", "+ds", "+ds/show hat", "+ds/show {}",
                  "+ds/add {}", "+ds/off {}", "+ds/delete {}", "+name {}", "+name", "+name/who", "+name {{{}", "say {}", "+name/off", "+mutter ann={}", "+mutter ann=<{}>", "+mutter ann=:{}", "+mutter {}=x",
                  "+shout {}", "+path {}", "+path/add {}", "+path", "+path/remove {}", "+lock {}", "+unlock {}", "+knock {}", "+keys {}", "+key/add door={}",
-                 "+key/add {}=x", "+key/remove door={}", "+rank {}", "+rank {}=1", "+rank me={}", "+rank/names {}", "+group {}", "+gwho {}", "+group/join {}", "+group/create {}=x", "+group/add {}=x", "+watch {}",
+                 "+key/add {}=x", "+key/remove door={}", "+zone {}", "+zone/create {}", "+zone/move {}={}", "+zone/delete {}", "+roster {}", "+roster/add {}={}", "+roster/remove {}={}", "+ranks {}", "+rank {}", "+rank {}=1", "+rank me={}", "+rank/names {}={}", "+rank/chiefs {}={}", "+group {}", "+gwho {}", "+group/join {}", "+group/create {}=x", "+group/add {}=x", "+watch {}",
                  "+watch/off {}", "+online {}", "+ambience/add {}", "+ambience", "+ambience/every {}", "+ambience/remove {}", "+ambience/remove 1", "+comment {}",
                  "+comments", "+comments/clear", "look me", "look"):
         for player in (joe,):
             player.command(text.replace("{}", code))
+
+    for text in ("+zone/create Host", "+rank/names host={}|b|c", "+ranks host", "+roster/add host=joe", "+rank host/joe=1", "+rank joe", "+finger joe",
+                 "+zone host", "+zones", "+roster host", "+rank/chiefs host={}", "+zone/move {}={}", "+rank/names {}={}", "+zone/create {}", "+zone/delete {}", "+zone/delete host"):
+        wizard.command(text.replace("{}", code))
 
     time.sleep(0.5)
     wizard.command(f"@trigger {number('ambience')}/TICK")
@@ -481,8 +586,15 @@ def main():
                 # An update keeps the data of the players
                 if turn == 1:
                     wizard.see("+group/create eagles=Kept", "Group created")
+                    # In MudCore 2.2, the zones were the ranks
+                    old = build.find(wizard, "zones")
+                    wizard.command(f"&{build.KEY} {old[0]}=ranks")
                 elif turn == 2:
                     wizard.see("+groups", "Kept")
+
+                    if build.find(wizard, "zones") != old:
+                        raise Failure("the object of the ranks did not become the one of the zones")
+
                     wizard.see("+group/delete eagles", "Group deleted")
 
             found = {key: " ".join(build.find(wizard, key)) for key in objects}
