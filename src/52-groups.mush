@@ -1,0 +1,73 @@
+# Groups of players: crews, guilds, families. They talk on the channels of the server
+
+@object groups "Groups"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE Groups
+&NAMES
+# Who may create a group. %0 is the player. 1: everybody
+&MAY_CREATE [or(orflags(%0,WR),strmatch(%0,owner(me)))]
+&MAX 50
+# For each group: GN_<name> its title, GL_ its leaders, GM_ its members id^rank|..., GI_ its text, GO_ 1 if everybody can join
+&C_LIST $+groups:@pemit %#=[u(LIST)]
+&C_SHOW $+group *:@pemit %#=[u(SHOW,ulocal(GROUP,%0),%0)]
+&C_GWHO $+gwho *:@pemit %#=[u(GWHO,ulocal(GROUP,%0),%0)]
+&C_CREATE $+group/create *=*:@pemit %#=[u(CREATE,u(#{core}/WORD,%0),%1)]
+&C_DELETE $+group/delete *:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,DELETE)]
+&C_JOIN $+group/join *:@pemit %#=[u(JOIN,ulocal(GROUP,%0),%0)]
+&C_LEAVE $+group/leave *:@pemit %#=[u(QUIT,ulocal(GROUP,%0),%0)]
+&C_ADD $+group/add *=*:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,ADD,u(#{core}/PLAYER,%1))]
+&C_REMOVE $+group/remove *=*:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,REMOVE,u(#{core}/PLAYER,%1))]
+&C_LEADER $+group/leader *=*:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,LEADER,u(#{core}/PLAYER,%1))]
+&C_RANK $+group/rank */*=*:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,RANK,u(#{core}/PLAYER,%1),%2)]
+&C_INFO $+group/info *=*:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,INFO,%1)]
+&C_OPEN $+group/open *:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,OPEN,1)]
+&C_CLOSE $+group/close *:@pemit %#=[u(ASK,ulocal(GROUP,%0),%0,OPEN,)]
+&GROUP [setq(0,u(#{core}/WORD,%0))][ifelse(t(match(v(NAMES),%q0)),%q0,first(grab(v(NAMES),%q0*)))]
+&PEOPLE_OF [trim(squish(iter(get(me/GM_%0),u(#{core}/FROM_ID,before(%i0,^)),|,%b)))]
+&LEADERS [setinter(trim(squish(iter(get(me/GL_%0),u(#{core}/FROM_ID,%i0)))),ulocal(PEOPLE_OF,%0))]
+&RANK_OF [u(#{core}/GET,get(me/GM_%0),u(#{core}/ID,%1))]
+&LEADS [or(orflags(%1,WR),t(match(ulocal(LEADERS,%0),%1)))]
+# For the locks and the code of the game: [u(#{groups}/IS_MEMBER,<group>,<player>)]
+&IS_MEMBER/visual [t(match(ulocal(PEOPLE_OF,ulocal(GROUP,%0)),%1))]
+&LIST
+  [u(#{core}/HEAD,Groups)][ifelse(words(v(NAMES)),iter(v(NAMES),%r[clickable(+group [lcstr(%i0)],u(#{core}/KEY,ljust(lcstr(%i0),22)))][u(#{core}/CELL,get(me/GN_%i0),40)][rjust(words(ulocal(PEOPLE_OF,%i0)),4)] [ifelse(hasattr(me,GO_%i0),open,)],%b,@@),%r%b%bThere is no group yet.)]
+  [u(#{core}/FOOT)]
+&SHOW
+  [ifelse(strlen(%0),[u(#{core}/HEAD,get(me/GN_%0))][ifelse(hasattr(me,GI_%0),%r[wrap(get(me/GI_%0),78)],)]
+  [iter(ulocal(#{core}/SORTED,ulocal(PEOPLE_OF,%0)),%r%b%b[u(#{core}/CELL,u(#{core}/PNAME,%i0),22)][u(#{core}/CELL,ulocal(RANK_OF,%0,%i0),32)][ifelse(ulocal(LEADS,%0,%i0),leader%b%b,space(8))][ifelse(u(#{core}/ONLINE,%i0),connected,)],%b,@@)]
+  [u(#{core}/FOOT)]%r[ifelse(hasattr(me,GO_%0),Everybody can join: +group/join [lcstr(%0)],Its leaders choose the members.)],u(NONE,%1))]
+&NONE There is no group "%0". Type: +groups
+&GWHO [ifelse(strlen(%0),[setq(1,trim(squish(iter(ulocal(PEOPLE_OF,%0),ifelse(u(#{core}/ONLINE,%i0),%i0,)))))][get(me/GN_%0)]: [ifelse(words(%q1),u(#{core}/NAMES,%q1),nobody is connected)].,u(NONE,%1))]
+&CREATE
+  [switch(1,not(ulocal(MAY_CREATE,%#)),Only the staff creates groups.,lt(strlen(%0),2),Which name?,t(match(v(NAMES),%0)),This group exists.,gte(words(v(NAMES)),v(MAX)),There are too many groups.,
+  [set(me,NAMES:[setunion(v(NAMES),%0)])][set(me,GN_%0:[left(%1,60)])][set(me,GM_%0:[u(#{core}/ID,%#)]^Founder)][set(me,GL_%0:[u(#{core}/ID,%#)])]Group created: [lcstr(%0)]. You lead it.)]
+&TELL [pemit(setdiff(%0,%#),%1)]%1
+&JOIN
+  [switch(1,not(strlen(%0)),u(NONE,%1),t(match(ulocal(PEOPLE_OF,%0),%#)),You are already a member.,not(hasattr(me,GO_%0)),Ask one of its leaders: [u(#{core}/NAMES,ulocal(LEADERS,%0))].,
+  [set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%#),Member)])][u(TELL,ulocal(LEADERS,%0),%N joins [get(me/GN_%0)].)])]
+&QUIT
+  [switch(1,not(strlen(%0)),u(NONE,%1),not(t(match(ulocal(PEOPLE_OF,%0),%#))),You are not a member.,[u(TELL,ulocal(LEADERS,%0),%N leaves [get(me/GN_%0)].)][u(OUT,%0,%#)])]
+&OUT [set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%1),)])][set(me,GL_%0:[remove(get(me/GL_%0),u(#{core}/ID,%1))])]
+# What only the leaders can do: %0 the group, %1 what was typed, %2 what to do, %3 and %4 with what
+&ASK [switch(1,not(strlen(%0)),u(NONE,%1),not(ulocal(LEADS,%0,%#)),You do not lead this group.,u(DO_%2,%0,%3,%4))]
+&DO_DELETE [set(me,NAMES:[remove(v(NAMES),%0)])][iter(GN GL GM GI GO,set(me,%i0_%0:),%b,@@)]Group deleted: [lcstr(%0)].
+&DO_ADD [ifelse(t(%1),ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[name(%1)] is already a member.,[set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%1),Member)])][u(TELL,%1,[name(%1)] is now a member of [get(me/GN_%0)].)]),Who is that?)]
+&DO_REMOVE [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[u(OUT,%0,%1)][u(TELL,%1,[name(%1)] is no longer a member of [get(me/GN_%0)].)],Not a member.)]
+&DO_LEADER [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[setq(5,t(match(ulocal(LEADERS,%0),%1)))][set(me,GL_%0:[ifelse(%q5,remove(get(me/GL_%0),u(#{core}/ID,%1)),trim([get(me/GL_%0)] [u(#{core}/ID,%1)]))])][u(TELL,%1,[name(%1)] [ifelse(%q5,no longer leads,now leads)] [get(me/GN_%0)].)],Not a member.)]
+&DO_RANK [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%1),left(ifelse(strlen(%2),%2,Member),30))])][u(TELL,%1,[name(%1)] in [get(me/GN_%0)]: [ulocal(RANK_OF,%0,%1)].)],Not a member.)]
+&DO_INFO [set(me,GI_%0:[left(%1,2000)])]Done.
+&DO_OPEN [set(me,GO_%0:%1)][ifelse(%1,Everybody can now join.,Only the leaders now choose the members.)]
+&HELP_GROUPS +groups
+  the crews, guilds and families of the game
+  +group <group>: its members and their ranks. +gwho <group>: those who are connected.
+  +group/join <group> and +group/leave <group>.
+  To talk with your group, use a channel: see help comsys.
+&HELP_GROUP_LEAD +group/add <group>=<player>
+  what the leaders of a group can do
+  +group/remove <group>=<player>, +group/rank <group>/<player>=<rank>, +group/leader <group>=<player> (again to take it back), +group/info <group>=<text>, +group/open <group> and +group/close <group> (who can join), +group/delete <group>.
+&HELP_GROUP_CREATE +group/create <group>=<title>
+  create a group, for the staff
+  A builder can use the groups in a lock: @lock <exit>=IN/1, then &IN <exit>=[u(#{groups}/IS_MEMBER,<group>,%#)]

@@ -1,0 +1,46 @@
+# Rooms that exist only while somebody is there. This idea of MudCore 1 was called meta-rooms
+#
+# The room where they begin has &MODEL_ROOMS=<object>. On this object, for each model:
+#   &RNAME_<model>  the name, with words such as $color
+#   &RDESC_<model>  the description, with the same words
+#   &P_<WORD>       the possible values: red|blue|green
+#   &LINK_<model>   the words that go together: type tool
+
+@object rooms "Passing Rooms"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE Passing rooms
+&MAX 5
+&EVERY 3,13,23,33,43,53 * * * *
+# ROOMS: <room>:<where it begins>:<exit in>
+&C_ROOM $+room:@switch/first/now 1=[not(t(u(MODELS,%l)))],{@pemit %#=There is no passing room here.},[gte(ulocal(COUNT,%l),v(MAX))],{@pemit %#=There are enough of them for now: go into one of the others.},[u(CHOOSE,%l)],{@pemit %#=[u(BUILD,%l,%q1,%q2)];@switch/now [t(parent(%l))]=1,{@parent [before(last(v(ROOMS)),:)]=[parent(%l)]}},{@pemit %#=The model of this room is not complete.}
+&C_TEST $+room/test:@pemit %#=[ifelse(u(CHOOSE,%l),Name: %q1%rDescription: %q2,There is no passing room here.)]
+&MODEL_OF [setq(9,ulocal(%0/ROOM_MODEL))][ifelse(t(%q9),%q9,get(%0/MODEL_ROOMS))]
+&MODELS [setq(5,ulocal(MODEL_OF,%0))][ifelse(isdbref(%q5),iter(lattr(%q5/RNAME_*),after(%i0,_)),)]
+&COUNT [words(graball(v(ROOMS),*:%0:*))]
+# q1 the name, q2 the description
+&CHOOSE
+  [setq(6,ulocal(MODELS,%0))][setq(5,ulocal(MODEL_OF,%0))][setq(7,extract(%q6,add(1,rand(max(1,words(%q6)))),1))][setq(8,rand(1000000))]
+  [setq(1,ulocal(FILL,%q5,get(%q5/RNAME_%q7),%q8,%q7))][setq(2,ulocal(FILL,%q5,get(%q5/RDESC_%q7),%q8,%q7))][and(t(%q6),strlen(%q1))]
+# The same number for the words that go together, and in the name as in the description
+&SEED [ifelse(t(match(lcstr(get(%0/LINK_%3)),%1)),%2,add(%2,mul(7919,strlen(%1)),mul(104729,ord(%1))))]
+&VALUE [setq(3,get(%0/P_%1))][extract(%q3,add(1,mod(u(SEED,%0,%1,%2,%3),max(1,words(%q3,|)))),1,|)]
+&WORDS_IN [setunion(iter(lattr(%0/P_*),lcstr(after(%i0,_))),)]
+&FILL [setq(4,%1)][iter(ulocal(WORDS_IN,%0),[setq(0,ulocal(VALUE,%0,%i0,%2,%3))][setq(4,edit(edit(%q4,$%i0,%q0),$[capstr(%i0)],capstr(%q0)))],%b,@@)]%q4
+&BUILD
+  [setq(3,create(%1,10,r))][ifelse(t(%q3),[setq(4,create(%1;[lcstr(first(%1))],1,e))][link(%q4,%q3)][setq(5,create(Out;o,1,e))][link(%q5,%0)][ifelse(and(t(%q4),t(%q5)),
+  [set(%q3,DESC:%2)][tel(%q4,%0)][tel(%q5,%q3)][set(me,ROOMS:[v(ROOMS)] %q3:%0:%q4)][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N finds a way in: %1.)]You find a way in: [clickable(goto %q4,%1)].,
+  The room cannot be made here.)],The room cannot be made: %q3)]
+&IS_EMPTY [not(words(ulocal(#{core}/PEOPLE,%0)))]
+&TICK @dolist/now [v(ROOMS)]={@switch/now [ulocal(IS_EMPTY,before(##,:))]=1,{@trigger/now me/REMOVE=##}}
+&REMOVE @dolist/now [lcon(before(%0,:))]={@tel ##=[before(after(%0,:),:)]};think set(me,ROOMS:[remove(v(ROOMS),%0)]);@destroy/override [after(after(%0,:),:)];@destroy/override [before(%0,:)]
+&HELP_ROOM +room
+  find a room that exists only while somebody is there
+  In some places there are more doors than anybody ever counted. +room opens one of them. The room goes away a few minutes after the last visitor.
+&HELP_ROOM_BUILD +room/test
+  see a room without making it, and how to write a model
+  Give a model to your room: &MODEL_ROOMS here=#123. The room and the model must have the same owner as MudCore.
+  On #123: &RNAME_SIT #123=$Color Sitting Room, then &RDESC_SIT #123=This $mood room is decorated in $color. Each word has its values: &P_COLOR #123=red|blue|green and &P_MOOD #123=cheerful|gloomy.
+  For words that go together, such as a guard with a sword and a servant with a broom: &LINK_SIT #123=type tool. Their values are then taken at the same position.

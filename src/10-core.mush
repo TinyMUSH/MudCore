@@ -1,0 +1,76 @@
+# MudCore 2.0: what all the systems use
+#
+# The colors and the width of the screens are in the first attributes: change them here.
+
+@object keeper "MudCore"
+@type player
+@only new
+@in storage
+@powers free_money free_quota builder
+
+@object master "Master Room"
+@type room
+@only new
+&DESC The global commands of the game are here. Every player can use what is in this room, from anywhere.
+
+@object storage "MudCore Storage"
+@type room
+&DESC The library, the parents and the models of MudCore are kept here.
+
+@object core "MudCore Library"
+
+&COLOR_LINE hb
+&COLOR_TITLE hw
+&COLOR_NAME hc
+&COLOR_KEY hy
+&COLOR_DIM c
+&WIDTH 78
+&SYSTEMS #{*}
+# The title of a screen: %0 is its text
+&HEAD/visual
+  [ansi(v(COLOR_LINE),--=%[)] [ansi(v(COLOR_TITLE),%0)]%b
+  [ansi(v(COLOR_LINE),%]=[repeat(-,max(2,sub(v(WIDTH),add(8,strlen(%0)))))])]
+&FOOT/visual %r[ansi(v(COLOR_LINE),repeat(-,v(WIDTH)))]
+&KEY/visual [ansi(v(COLOR_KEY),%0)]
+&DIM/visual [ansi(v(COLOR_DIM),%0)]
+&PNAME/visual [ansi(v(COLOR_NAME),name(%0))]
+&NAMES/visual [itemize(iter(%0,u(PNAME,%i0),%b,|),|)]
+# %0 in a column of %1
+&CELL/visual [ljust(left(%0,%1),%1)]
+# Seconds, for people: 45s, 12m, 3h 05m, 2d 4h
+&DUR/visual
+  [switch(1,lt(%0,0),-,lt(%0,60),%0s,lt(%0,3600),div(%0,60)m,
+  lt(%0,86400),div(%0,3600)h%b[rjust(div(mod(%0,3600),60),2,0)]m,
+  div(%0,86400)d%b[div(mod(%0,86400),3600)]h)]
+&DATE/visual [timefmt($d $b $Y $H:$M,%0)]
+# A number can be used again after @destroy, not the pair of number and creation
+&ID/visual [edit(mid(objid(%0),1,40),:,_)]
+&FROM_ID [setq(0,#[before(%0,_)])][ifelse(strmatch(u(ID,%q0),%0),%q0,)]
+# Lists of NAME^value|NAME^value
+&GET [after(grab(%0,%1^*,|),^)]
+&CLEAN [regeditall(edit(%0,|,/),\\^,')]
+&PUT
+  [setq(0,trim(squish(edit(|%0|,|[grab(%0,%1^*,|)]|,|),|),b,|))]%q0
+  [ifelse(strlen(%2),[ifelse(strlen(%q0),|,)]%1^[u(CLEAN,%2)],)]
+&NAMES_OF [iter(%0,before(%i0,^),|,%b)]
+&WORD [left(regeditall(edit(ucstr(trim(stripansi(%0))),%b,_),\[^A-Z0-9_-\],),20)]
+&PLAYER [switch(lcstr(%0),me,%#,switch(pmatch(%0),#-*,#-1,pmatch(%0)))]
+&ONLINE [t(match(lwho(),%0))]
+# What is in a room. A room that MudCore cannot examine tells it with its parent
+&CONTENTS [setq(0,lcon(%0))][switch(%q0,#-1*,trim(squish(u(%0/ROOM_CONTENTS))),%q0)]
+&EXITS [setq(0,lexits(%0))][switch(%q0,#-1*,trim(squish(u(%0/ROOM_EXITS))),%q0)]
+&IS_AWAKE [and(hastype(%0,PLAYER),hasflag(%0,CONNECTED))]
+&PEOPLE [setunion(filter(IS_AWAKE,ulocal(CONTENTS,%0)),trim(squish(iter(lwho(),ifelse(strmatch(loc(%i0),%0),%i0,)))))]
+# Somebody of this room, by the first letters of the name: %0 the room, %1 the name
+&PERSON_HERE [setq(0,ulocal(PEOPLE,%0))][switch(lcstr(%1),me,%#,first(trim(squish(iter(%q0,ifelse(strmatch(name(%i0),%1),%i0,))%b[iter(%q0,ifelse(strmatch(name(%i0),%1*),%i0,))]))))]
+&BY_NAME [comp(name(%0),name(%1))]
+&SORTED [ifelse(words(%0),sortby(BY_NAME,%0),)]
+&OWNS [or(controls(%0,%1),strmatch(owner(%0),owner(%1)),orflags(%0,WR))]
+
+@object system "MudCore System Parent"
+
+# The data of a system are in its attributes D<letter>_<object>_<creation>: once a week, those of destroyed objects go
+&IS_STALE [setq(0,after(%0,_))][not(strmatch(u(#{core}/ID,#[before(%q0,_)]),before(%q0,_)_[before(after(%q0,_),_)]))]
+&CLEAN_DATA @wipe me/[first(filter(IS_STALE,lattr(me/D?_*)))];@switch/now [t(filter(IS_STALE,lattr(me/D?_*)))]=1,{@wait 1=@trigger me/CLEAN_DATA}
+&STARTUP @crondel me;@cron me/CLEAN_WEEK=17 5 * * 0;@switch/now [hasattrp(me,EVERY)]=1,{@cron me/TICK=[v(EVERY)]}
+&CLEAN_WEEK @switch/now [t(filter(IS_STALE,lattr(me/D?_*)))]=1,{@trigger me/CLEAN_DATA}

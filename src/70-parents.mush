@@ -1,0 +1,45 @@
+# Parents: @parent here=<room parent>, @parent <exit>=<exit parent>
+
+@object room_parent "MudCore Room Parent"
+@flags PARENT_OK
+&COLOR_LABEL hb
+&COLOR_NAME hc
+&COLOR_THING hg
+&COLOR_EXIT hy
+# For MudCore, which cannot look into the rooms of the others
+&ROOM_CONTENTS/visual [iter(lcon(me),ifelse(hasflag(%i0,DARK),,%i0))]
+&ROOM_EXITS/visual [lexits(me)]
+&IS_PLAYER [hastype(%0,PLAYER)]
+&LINK [clickable(look [name(%0)],ansi(%1,name(%0)))]
+&CONFORMAT
+  [setq(0,filter(IS_PLAYER,%0))][setq(1,setdiff(%0,%q0))]
+  [ifelse(words(%q0),[ansi(v(COLOR_LABEL),People:)] [iter(%q0,u(LINK,%i0,v(COLOR_NAME))[ifelse(gt(idle(%i0),600),%b%(idle%),)],%b,%,%b)],)]
+  [ifelse(words(%q1),[ifelse(words(%q0),%r,)][ansi(v(COLOR_LABEL),You see:)] [iter(%q1,u(LINK,%i0,v(COLOR_THING)),%b,%,%b)],)]
+# &EXITS_AS here=compass shows them around a compass
+&EXITFORMAT
+  [switch(lcstr(v(EXITS_AS)),compass,u(#{way}/COMPASS,%0),[ansi(v(COLOR_LABEL),Exits:)] [iter(%0,u(EXIT,%i0),%b,%,%b)])]
+&EXIT [clickable(goto %0,ansi(v(COLOR_EXIT),name(%0)))]
+# For the rooms with the flag SPEECHMOD
+&SPEECHFORMAT [u(#{voice}/SPEECH,%0,%1)]
+
+@object exit_parent "MudCore Exit Parent"
+@flags PARENT_OK
+@lock OPENS/1
+&NOTE The parent of the exits. An exit is open, unless it has its own OPENS: 1 when the player may pass. PHRASE_NAME is its name inside a sentence.
+&OPENS 1
+&PHRASE_NAME [name(me)]
+&SUCC You go to [u(PHRASE_NAME)].
+&OSUCC goes to [u(PHRASE_NAME)].
+&ODROP arrives from [name(home(me))].
+&FAIL You cannot go that way.
+
+@object door_parent "MudCore Door Parent"
+@flags PARENT_OK
+@parent exit_parent
+&IS_DOOR/visual 1
+&OPENS [not(u(#{doors}/IS_LOCKED,num(me)))]
+&DESC A door to [name(loc(me))]. It is [ifelse(u(#{doors}/IS_LOCKED,num(me)),locked,not locked)].
+&SUCC You open the door, and close it behind you.
+&OSUCC opens the door and goes out: [u(PHRASE_NAME)].
+&FAIL The door is locked. You can knock: +knock [name(me)]
+&OFAIL tries to open a door: [name(me)].

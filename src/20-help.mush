@@ -1,0 +1,44 @@
+# +help: the pages are the attributes HELP_<NAME> of the systems, "command|summary|more|more..."
+# The same format, on a room or a thing, makes the local help: +help here
+
+@object help "Help"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE Help
+&C_HELP $+help:@pemit %#=[u(INDEX)]
+&C_TOPIC $+help *:@pemit %#=[ifelse(t(match(here room,%0)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,edit(%0,+,)),%0))]
+&LINK [clickable(+help [lcstr(edit(after(%0,_),_,%b))],[lcstr(edit(after(%0,_),_,%b))])]
+&INDEX
+  [u(#{core}/HEAD,The commands of [config(mush_name)])]
+  [iter(get(#{core}/SYSTEMS),%r[u(#{core}/KEY,ljust(get(%i0/TITLE),24))][edit(wrap(iter(lattr(%i0/HELP_*),u(LINK,%i0),%b,%,%b),54,left,,,24),X%rX,)],%b,@@)]
+  [u(#{core}/FOOT)]%rType [u(#{core}/KEY,+help <name>)] to read a page, [u(#{core}/KEY,+help here)] for the place where you are.
+  %rThe manual of the server is: help
+&ALL [iter(get(#{core}/SYSTEMS),iter(lattr(%i0/HELP_%0),%i1/%i0),%b,%b)]
+&TOPIC
+  [setq(0,trim(squish(u(ALL,%0))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,%0*)))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,*%0*)))))]
+  [switch(words(%q0),0,There is no page about "%1". Type +help for the list.,
+  1,u(PAGE,get(%q0),after(%q0,/)),
+  u(#{core}/HEAD,Several pages)[iter(%q0,%r[u(ROW,get(%i0))],%b,@@)])]
+&PAGE
+  [u(#{core}/HEAD,Help: [lcstr(edit(after(%1,_),_,%b))])]%r[u(#{core}/KEY,extract(%0,1,1,|))]%r%b%b[extract(%0,2,1,|)]
+  [ifelse(gt(words(%0,|),2),%r[iter(extract(%0,3,99,|),%r[wrap(%i0,78)],|,@@)],)]
+  [u(#{core}/FOOT)]
+&ROW %b%b[u(#{core}/KEY,ljust(extract(%0,1,1,|),32))] [extract(%0,2,1,|)]
+# The help of a place: of the room, of its parent, and of what is inside
+&HAS_PAGES [t(lattr(%0/HELP_*))]
+&PLACES [setunion(trim(squish(filter(HAS_PAGES,%0 [parent(%0)]))),filter(HAS_PAGES,ulocal(#{core}/CONTENTS,%0)))]
+&LOCAL
+  [setq(0,ulocal(PLACES,%0))][u(#{core}/HEAD,name(%0))]
+  [ifelse(words(%q0),iter(%q0,%r[u(#{core}/DIM,name(%i0))][iter(lattr(%i0/HELP_*),%r[u(ROW,get(%i1/%i0))],%b,@@)],%b,@@),%r%b%bNo special command here.)]
+&HELP_HELP +help <name>
+  read a page about the commands of this game
+  +help alone gives the list. The first letters of a name are enough.
+  +help here: the commands of the place where you are, when its builder wrote some.
+  A builder adds a page to a room or a thing with: &HELP_DOOR here=knock <how>|knock at the door|Any other paragraph. The bars separate the command, its summary, and the paragraphs. If the game cannot read it, add: @set here/HELP_DOOR=visual
+&HELP_MUDCORE +help mudcore
+  credits and copyright of these commands
+  MudCore was made and maintained by Lydia Leong (Amberyl) from 1995 to 2004: Copyright (C) 1995-2004 by Lydia Leong. A fairly significant portion of it included concepts and code derived from the work of others, and changes made by other people, including: Ken Bartlett (Kynn), John Batzel (Tiercel@PernMUSH), Joshua Bell (Tash@NarniaMUSH), Jean Marie Diaz (Ambar), Carol Gaupp (Brandy@CrystalMUSH), Mark Grundy (Meg@AmberMUSH), Fred Hicks (Iago), Jon Kull (F'jon@PernMUSH), and Jeff Vance (Drake@AmberMUSH). It derived from the globals collections of PernMUSH, AmberMUSH, Pax Magica, and Blood of Amber.
+  MudCore 2 is a new writing of it for TinyMUSH 4, by the TinyMUSH team.
+  You can distribute and use this freely, as long as you do not make any money off it, you retain this notice, and you give the author a copy of any improvements you make to the code. The complete notice is in the file LICENSE of MudCore.

@@ -1,0 +1,42 @@
+# The first rooms of a new game. The installer does not add them to a game that exists
+
+@object welcome "Arrival Hall"
+@type room
+@only new
+@parent room_parent
+@flags COMMANDS SPEECHMOD
+&DESC
+  A quiet hall for those who just arrived in [config(mush_name)]. Before you go out, tell the others who you are. You need two things:
+  %r%r[u(STEP,DESC)] A description, what others see when they look at you:%r%b%b%b%b%b%b@desc me=A traveller with a dusty coat.
+  %r[u(STEP,SEX)] Your pronouns, with the word male, female, neuter or plural:%r%b%b%b%b%b%b@sex me=plural
+  %r%rThen take the exit: out. There is a manual, "help", and a page for each command of this game, "+help".
+&STEP [ifelse(strlen(get(%#/%0)),ansi(hg,\\[x\\]),ansi(hr,\\[ \\]))]
+&IS_READY/visual [and(strlen(get(%0/DESC)),strlen(get(%0/SEX)))]
+&HELP_OUT out|leave the arrival hall|The exit opens when you have a description and pronouns. The room itself tells you how.
+
+@object welcome_out "Out;o;leave"
+@type exit
+@only new
+@from welcome
+@link reception
+@parent exit_parent
+&OPENS [u(#{welcome}/IS_READY,%#)]
+&SUCC Welcome to [config(mush_name)], %N!
+&FAIL Not yet: look at the room again, it tells you what is missing. Type: look
+&PHRASE_NAME the reception
+
+@object reception "Reception"
+@type room
+@only new
+@parent room_parent
+@flags NAVIGABLE SPEECHMOD LINK_OK
+&DESC
+  The first room of your game. Change it to your taste: @desc here=<text>. The other rooms begin with @dig, and @parent here=#{room_parent} gives them the looks of this one.
+  %r%rThe wizard password is the one of a new TinyMUSH: change it now, with @password.
+
+@object reception_in "Arrival Hall;hall"
+@type exit
+@only new
+@from reception
+@link welcome
+@parent exit_parent

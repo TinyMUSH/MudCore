@@ -1,0 +1,45 @@
+# The details of a room or of a thing, for those who look closely
+
+@object views "Views"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE Views and details
+&MAX 20
+# DV_<object>: name^text|name^text. A builder can also write &VIEW_<NAME> on the object
+&C_LIST $+view:@pemit %#=[u(LIST,%l)]
+&C_VIEW $+view *:@pemit %#=[u(VIEW,ulocal(THING,%0),ulocal(WHICH,%0))]
+&C_DETAIL $+detail *:@pemit %#=[u(VIEW,ulocal(THING,%0),ulocal(WHICH,%0))]
+&C_SET $+view/set *=*:@pemit %#=[u(SET,ulocal(THING,%0),ulocal(WHICH,%0),%1)]
+# <view>, <thing>/<view> or <thing>
+&NEAR [first(trim(squish(iter(ulocal(#{core}/CONTENTS,%l),ifelse(or(strmatch(name(%i0),%0),strmatch(name(%i0),%0*)),%i0,)))))]
+&THING [ifelse(strmatch(%0,*/*),ulocal(NEAR,before(%0,/)),ifelse(and(not(ulocal(HAS,%l,u(#{core}/WORD,%0))),t(ulocal(NEAR,%0)),not(t(%1))),ulocal(NEAR,%0),%l))]
+&WHICH [ifelse(strmatch(%0,*/*),u(#{core}/WORD,after(%0,/)),ifelse(strmatch(ulocal(THING,%0),%l),u(#{core}/WORD,%0),))]
+&STORE [get(me/DV_[u(#{core}/ID,%0)])]
+&OF_BUILDER [iter(lattr(%0/VIEW_*),after(%i0,_))]
+&ALL [setunion(u(#{core}/NAMES_OF,ulocal(STORE,%0)),ulocal(OF_BUILDER,%0))]
+&HAS [t(grab(ulocal(ALL,%0),%1*))]
+&LABEL [lcstr(edit(%0,_,%b))]
+&TEXT
+  [setq(3,u(#{core}/GET,ulocal(STORE,%0),%1))][ifelse(strlen(%q3),%q3,ifelse(strmatch(owner(%0),owner(me)),u(%0/VIEW_%1),get(%0/VIEW_%1)))]
+&LINKS [iter(ulocal(ALL,%0),clickable(+view %1[u(LABEL,%i0)],u(LABEL,%i0)),%b,%,%b)]
+&WITH_VIEWS [t(words(ulocal(ALL,%0)))]
+&LIST
+  [setq(1,filter(WITH_VIEWS,ulocal(#{core}/CONTENTS,%0)))][setq(2,ulocal(LINKS,%0))]
+  [ifelse(or(strlen(%q2),words(%q1)),[u(#{core}/HEAD,Look closer)][ifelse(strlen(%q2),%r%b%b[wrap(%q2,74,left,,,2)],)]
+  [iter(%q1,%r%b%b[u(#{core}/PNAME,%i0)]: [ulocal(LINKS,%i0,name(%i0)/)],%b,@@)][u(#{core}/FOOT)]%rType: +view <name>,There is nothing more to see here.)]
+&VIEW
+  [switch(1,not(t(%0)),You do not see that here.,not(strlen(%1)),[name(%0)]: [setq(2,ulocal(LINKS,%0,name(%0)/))][ifelse(strlen(%q2),%q2,nothing more to see)],
+  [setq(2,first(grab(ulocal(ALL,%0),%1*)))][ifelse(strlen(%q2),ulocal(TEXT,%0,%q2),You do not see that here.)])]
+&SET
+  [switch(1,not(t(%0)),You do not see that here.,not(u(#{core}/OWNS,%#,%0)),[name(%0)] is not yours.,not(strlen(%1)),Which name?,
+  and(strlen(%2),gte(words(ulocal(ALL,%0)),v(MAX))),There are already enough views here.,
+  [setq(4,ifelse(strlen(%2),%1,first(grab(u(#{core}/NAMES_OF,ulocal(STORE,%0)),%1*))))][set(me,DV_[u(#{core}/ID,%0)]:[u(#{core}/PUT,ulocal(STORE,%0),%q4,left(%2,1500))])][ifelse(strlen(%q4),View [u(LABEL,%q4)] of [name(%0)]: [ifelse(strlen(%2),set,removed)].,There is no such view to remove.)])]
+&HELP_VIEW +view
+  what you can look at more closely here
+  +view <name> shows it. +view <thing>/<name>, or +detail, is for a view of a thing.
+&HELP_VIEW_SET +view/set <name>=<text>
+  add a view to a room that is yours
+  +view/set <thing>/<name>=<text> adds it to a thing. Without a text, the view goes away.
+  To write a view with functions, use an attribute instead: &VIEW_WINDOW here=It is [timefmt($H:$M)] on the clock of the tower. If the owner of the room is not the one of MudCore, the text is shown as it is, and needs: @set here/VIEW_WINDOW=visual
