@@ -165,13 +165,29 @@ def scenes(wizard, port, number):
     joe.see("@@", "At round table, Ann smiles")
     wizard.see("+places", "round table .*(Joe and Ann|Ann and Joe)", no=["smiles"])
     wizard.see("+join 1", "no free seat")
-    joe.see("look", "Places to sit: 2", "At round table: (Joe and Ann|Ann and Joe)", no=["At bench"])
+    joe.see("look", "Places to sit: .1. round table, .2. bench", "At round table: (Joe and Ann|Ann and Joe)", no=["At bench"])
     ann.see("+join bench", "You join bench")
     joe.see("look", "At round table: Joe\\s", "At bench: Ann")
     joe.see("+place/remove 1", "Removed: round table")
     ann.see("+places", "2. bench .*Ann", no=["round table"])
     ann.see("+depart", "You leave bench")
-    joe.see("look", "Places to sit: 1", no=["At bench"])
+    joe.see("look", "Places to sit: .2. bench", no=["At bench"])
+    joe.see("+place/add the big desk=2", "Added")
+    joe.command("think set(here,RESERVED_3:[num(me)])")
+    joe.command("@set here/RESERVED_3=visual")
+    ann.see("look", ".2. bench, .3. big desk")
+    ann.see("+join desk", "You join the big desk")
+    ann.see("+places", "1 free +.1 reserved. Ann")
+    wizard.see("+join desk", "still free there is reserved")
+    joe.see("+join desk", "You join the big desk")
+    ann.see("+places", "0 free", no=["reserved"])
+    wizard.see("+join desk", "no free seat")
+    ann.command("+depart")
+    wizard.see("+join desk", "You join the big desk")
+    wizard.command("+depart")
+    joe.command("+depart")
+    joe.see("+place/remove 3", "Removed: the big desk")
+    joe.command("&RESERVED_3 here=")
 
     yield "views"
     joe.see("+view/set window=The [add(1,1)] streets", "window of Bar: set")
@@ -188,7 +204,7 @@ def scenes(wizard, port, number):
     joe.see("+view/set win=", "removed")
     ann.see("+view", "Lamp: bulb", no=["window"])
 
-    ann.see("look", "Places to sit: 1", "Look closer: floor")
+    ann.see("look", "Places to sit: .2. bench", "Look closer: floor")
 
     yield "wardrobe"
     ann.see("+ds/save face=A round face.", "Saved: face")
@@ -257,6 +273,29 @@ def scenes(wizard, port, number):
     ann.see("+group/leave eagles", "Ann leaves")
     wizard.see("+group/delete eagles", "Group deleted")
     ann.see("+groups", "no group yet")
+
+    yield "ranks"
+    ranks = number("ranks")
+    ann.see("+ranks", "no ranks yet", no=["rank/names"])
+    ann.see(f"think <[u({ranks}/AT_LEAST,%#,0)][u({ranks}/TITLE_OF,%#)]>", "<0>")
+    ann.see("+rank/names A|B", "Only the staff")
+    wizard.see("+rank/names Visitor|Crew||crew|Section Chief|Commander", "Visitor, Crew, Section Chief, Commander")
+    ann.see("+ranks", "0. Visitor", "3. Commander", "You are: Visitor")
+    ann.see("+rank ann=commander", "Only the staff and .*Commander")
+    wizard.see("+rank joe=sec", "Joe is now: Section Chief")
+    joe.see("@@", "gives you a rank: Section Chief")
+    wizard.see("+rank joe=9", "no such rank")
+    wizard.see("+rank joe=*", "no such rank")
+    wizard.see("+rank nobody=crew", "Who is that")
+    wizard.see("+rank joe=3", "Joe is now: Commander")
+    joe.see("+rank joe=crew", "cannot give up")
+    joe.see("+rank ann=crew", "Ann is now: Crew")
+    ann.see("+rank joe", "Joe: Commander")
+    ann.see("+finger joe", "Rank: +Commander")
+    ann.see(f"think <[u({ranks}/RANK_OF,%#)][u({ranks}/AT_LEAST,%#,crew)][u({ranks}/AT_LEAST,%#,section chief)][u({ranks}/AT_LEAST,%#,nothing)]>", "<1100?>")
+    wizard.see("+rank/names Low|High", "Low, High")
+    ann.see("+ranks", "You are: High")
+    wizard.command(f"&NAMES {ranks}=")
 
     yield "friends and hours"
     ann.see("+watch bill", "Who is that")
@@ -333,7 +372,7 @@ def scenes(wizard, port, number):
                  "+view", "+view hole", "+view {}", "+view/set hole=", "+ds/save hat={}", "+ds/save {}=x", "+ds/wear {}", "+ds/wear hat", "+ds", "+ds/show hat", "+ds/show {}",
                  "+ds/add {}", "+ds/off {}", "+ds/delete {}", "+name {}", "+name", "+name/who", "+name {{{}", "say {}", "+name/off", "+mutter ann={}", "+mutter ann=<{}>", "+mutter ann=:{}", "+mutter {}=x",
                  "+shout {}", "+path {}", "+path/add {}", "+path", "+path/remove {}", "+lock {}", "+unlock {}", "+knock {}", "+keys {}", "+key/add door={}",
-                 "+key/add {}=x", "+key/remove door={}", "+group {}", "+gwho {}", "+group/join {}", "+group/create {}=x", "+group/add {}=x", "+watch {}",
+                 "+key/add {}=x", "+key/remove door={}", "+rank {}", "+rank {}=1", "+rank me={}", "+rank/names {}", "+group {}", "+gwho {}", "+group/join {}", "+group/create {}=x", "+group/add {}=x", "+watch {}",
                  "+watch/off {}", "+online {}", "+ambience/add {}", "+ambience", "+ambience/every {}", "+ambience/remove {}", "+ambience/remove 1", "+comment {}",
                  "+comments", "+comments/clear", "look me", "look"):
         for player in (joe,):
@@ -425,7 +464,7 @@ def main():
             for power in ("free_money", "free_quota", "builder"):
                 wizard.command(f"@power *Builder={power}")
 
-            for turn in range(2):
+            for turn in range(3):
                 builder = Player("127.0.0.1", args.port + 20, "Builder", PASSWORD)
                 todo = build.install(builder, objects, say=lambda text: None)
 
@@ -438,6 +477,13 @@ def main():
 
                 for command in todo:
                     wizard.command(command)
+
+                # An update keeps the data of the players
+                if turn == 1:
+                    wizard.see("+group/create eagles=Kept", "Group created")
+                elif turn == 2:
+                    wizard.see("+groups", "Kept")
+                    wizard.see("+group/delete eagles", "Group deleted")
 
             found = {key: " ".join(build.find(wizard, key)) for key in objects}
             failed += play(wizard, args.port + 20, found.get, "installed")

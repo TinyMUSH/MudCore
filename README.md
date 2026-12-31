@@ -8,13 +8,14 @@ It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. 
 |---|---|
 | Help of the game, and of each place | `$help`, `$help here` |
 | People | `+who`, `+where`, `+finger`, `+last` |
-| Places in a room: tables, corners | `+places`, `+join`, `+tt`, `+depart` |
+| Places in a room: tables, corners, reserved seats | `+places`, `+join`, `+tt`, `+depart` |
 | Views and details | `+view`, `+detail` |
 | Wardrobe: descriptions in pieces | `+ds` |
 | Voices and names | `+mutter`, `+shout`, `+name` |
 | Ways | `+compass`, `+path`, `+go` |
 | Doors and keys | `+lock`, `+unlock`, `+knock`, `+keys` |
 | Groups of players | `+groups`, `+group`, `+gwho` |
+| Ranks of the game | `+ranks`, `+rank` |
 | Friends, and the usual hours of the game | `+watch`, `+online` |
 | Life of the places | `+ambience` |
 | Comments for the builders | `+comment`, `+comments` |

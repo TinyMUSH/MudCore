@@ -346,7 +346,9 @@ def install(game, objects, say=print):
         texts = {name: resolve(value, numbers, objects) for name, (value, _) in attributes.items()}
 
         for name, text in texts.items():
-            game.command(f"&{name} {number}={text}")
+            # Without a value in the sources, it is a place for data: an update must not erase them
+            if text or not game.value(f"hasattr({number},{name})") == "1":
+                game.command(f"&{name} {number}={text}")
 
             for flag in filter(None, attributes[name][1].split(",")):
                 game.command(f"@set {number}/{name}={flag}")
@@ -354,7 +356,7 @@ def install(game, objects, say=print):
         lengths = game.value(f"iter({' '.join(texts)},strlen(get({number}/%i0)))").split()
 
         for (name, text), length in zip(texts.items(), lengths, strict=True):
-            if length != str(len(text)):
+            if text and length != str(len(text)):
                 sys.exit(f"{number}/{name} was not set as it should be.")
 
         for flag in thing.fields["flags"].split():
