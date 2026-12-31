@@ -49,6 +49,7 @@ The commands need a master room: see `wizhelp master_room`.
 | Show a room as MudCore does | `@parent here=<room parent>` |
 | Let players speak under another name there | `@set here=SPEECHMOD` |
 | Let `+path` pass through a room | `@set here=NAVIGABLE` |
+| Say something else when there is no path from a room, for a lift or a ship | `&NO_PATH here=<text>`. `%0` is where the player wants to go |
 | Show the exits around a compass, or in columns | `&EXITS_AS here=compass`, or `lines` |
 | Change the words, the colors, how a person or an exit is shown | your own copy of `LABEL...`, `COLOR_...`, `SHOW_...` on the room, or on a parent between the two |
 | Give an exit its messages | `@parent <exit>=<exit parent>` |

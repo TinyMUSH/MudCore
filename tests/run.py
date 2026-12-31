@@ -33,6 +33,15 @@ class Failure(Exception):
 class Player(build.Game):
     """A player who can check what they see."""
 
+    def __init__(self, *args):
+        self.history = []
+        super().__init__(*args)
+
+    def command(self, text):
+        lines = super().command(text)
+        self.history += lines
+        return lines
+
     def see(self, command, *wanted, no=()):
         """Run a command: its answer must have these texts, by regular expressions, and none of the others."""
         end = time.monotonic() + 3
@@ -301,6 +310,36 @@ def scenes(wizard, port, number):
     if wizard.value(f"t(match(room thing,type({passing})))") == "1":
         raise Failure("the passing room is still there")
 
+    yield "hostile texts"
+    # The player writes code that arrives as a text. If something evaluates it, 40+2 becomes 42
+    code = "x%[pemit%(%%#,CODE%[add%(40,2%)%]%)%]%[add%(40,2%)%];@pemit %%#=CODE%[add%(40,2%)%]},{@pemit %%#=CODE%[add%(40,2%)%]"
+    wizard.command(f"@tel *Ann={room}")
+
+    for text in ("+help {}", "+who {}", "+where {}", "+finger {}", "+finger/set plan={}", "+finger/set {}=x", "+finger/clear {}", "+finger joe", "+last {}",
+                 "+place/add {}=1", "+places", "+place {}", "+join {}", "+join 2", "+tt {}", "+depart", "+place/remove {}", "+view/set hole={}", "+view/set {}=x",
+                 "+view", "+view hole", "+view {}", "+view/set hole=", "+ds/save hat={}", "+ds/save {}=x", "+ds/wear {}", "+ds/wear hat", "+ds", "+ds/show hat", "+ds/show {}",
+                 "+ds/add {}", "+ds/off {}", "+ds/delete {}", "+name {}", "+name", "+name/who", "+name {{{}", "say {}", "+name/off", "+mutter ann={}", "+mutter ann=<{}>", "+mutter ann=:{}", "+mutter {}=x",
+                 "+shout {}", "+path {}", "+path/add {}", "+path", "+path/remove {}", "+lock {}", "+unlock {}", "+knock {}", "+keys {}", "+key/add door={}",
+                 "+key/add {}=x", "+key/remove door={}", "+group {}", "+gwho {}", "+group/join {}", "+group/create {}=x", "+group/add {}=x", "+watch {}",
+                 "+watch/off {}", "+online {}", "+ambience/add {}", "+ambience", "+ambience/every {}", "+ambience/remove {}", "+ambience/remove 1", "+comment {}",
+                 "+comments", "+comments/clear", "look me", "look"):
+        for player in (joe,):
+            player.command(text.replace("{}", code))
+
+    time.sleep(0.5)
+    wizard.command(f"@trigger {number('ambience')}/TICK")
+    time.sleep(0.2)
+
+    for player in (joe, ann, wizard):
+        seen = "\n".join(player.command("@@") + player.history)
+        found = re.search(r".*(CODE42|x42).*", seen)
+
+        if found:
+            raise Failure(f"a text was evaluated: {found[0]}")
+
+    if not any("CODE[add(40,2)]" in line for line in ann.history):
+        raise Failure("the hostile texts did not arrive")
+
     yield "data of destroyed players"
     ann.see("+finger/set plan=Leave", "Plan: Leave")
     who = number("who")
@@ -309,7 +348,7 @@ def scenes(wizard, port, number):
     wizard.command(f"@trigger {who}/CLEAN_WEEK")
     time.sleep(0.3)
 
-    if (before, wizard.value(f"words(lattr({who}/DP_*))")) != ("1", "0"):
+    if int(wizard.value(f"words(lattr({who}/DP_*))")) != int(before) - 1:
         raise Failure("the data of a destroyed player are still there")
 
 

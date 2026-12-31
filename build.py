@@ -307,7 +307,7 @@ class Game:
 def install(game, objects, say=print):
     """Create or update the objects. Returns the commands that only a wizard can type."""
     objects = {key: thing for key, thing in objects.items() if thing.fields.get("only") != "new"}
-    numbers, wizard = {}, []
+    numbers, wizard = {}, {}
 
     for key in objects:
         found = [word for word in game.value(f"search(eval=\\[strmatch\\(get\\(##/{KEY}\\),{key}\\)\\])").split() if word.startswith("#")]
@@ -364,20 +364,20 @@ def install(game, objects, say=print):
             if thing.fields["in"] == "master":
                 # Only wizards can read config(master_room): an object is new if its owner still has it
                 if game.value(f"strmatch(loc({number}),num(me))") == "1":
-                    wizard.append(f"@tel {number}=[config(master_room)]")
+                    wizard.setdefault("@tel ##=[config(master_room)]", []).append(number)
             elif "storage" in numbers and game.value(f"loc({number})") != f"#{numbers['storage']}":
                 game.command(f"@tel {number}=#{numbers['storage']}")
 
         for power in thing.fields["powers"].split():
             if game.value(f"haspower({number},{power})") != "1":
-                wizard.append(f"@power {number}={power}")
+                wizard.setdefault(f"@power ##={power}", []).append(number)
 
         if "STARTUP" in thing.attributes:
             game.command(f"@trigger {number}/STARTUP")
 
         say(f"{thing.name}: {len(thing.attributes)} attributes")
 
-    return wizard
+    return [f"@dolist {' '.join(numbers)}={{{command}}}" for command, numbers in wizard.items()]
 
 
 def main():
