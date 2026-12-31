@@ -31,8 +31,10 @@
 &LIST
   [setq(1,ulocal(NUMBERS,%0))][ifelse(words(%q1),[u(#{core}/HEAD,Places here)][iter(%q1,%r[u(ROW,%0,%i0)],%b,@@)][u(#{core}/FOOT)]
   %r[u(#{core}/KEY,+join <number>)] to sit down%, [u(#{core}/KEY,+tt <text>)] to talk there%, [u(#{core}/KEY,+depart)] to leave.,There is no special place to sit here.)]
-# For the parent of the rooms
-&BRIEF/visual [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [clickable(+places,%q1)],)]
+# For the parent of the rooms: a line under the contents, then one for each place where somebody is
+&BRIEF/visual
+  [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [clickable(+places,%q1)]
+  [setq(6,sort(setdiff(iter(ulocal(#{core}/PEOPLE,%0),ulocal(SEAT,%i0)),0),n))][iter(%q6,|At [ulocal(NAME_OF,%0,%i0)]: [u(#{core}/NAMES,ulocal(AT,%0,%i0))],%b,@@)],)]
 &ROW [rjust(%1,3)]. [clickable(+join %1,u(#{core}/CELL,ulocal(NAME_OF,%0,%1),30))] [u(FREE,%0,%1)]
 &FREE
   [setq(5,ulocal(AT,%0,%1))][setq(6,ulocal(SEATS_OF,%0,%1))]
@@ -56,7 +58,7 @@
 &HELP_PLACES +places
   the tables and corners of the room, and who sits there
   +place <number or name> shows one of them.
-  +join <number, name, or player>: sit down there. You keep this place until you take another one, or +depart, even if you go out and come back.
+  +join <number, name, or player>: sit down there. Those who look at the room see where you are. You keep this place until you take another one, or +depart, even if you go out and come back.
 &HELP_TT +tt <text>
   talk only to those who sit at your place
   The text can begin with : or ; as with a pose. The others in the room hear nothing.

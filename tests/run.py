@@ -165,10 +165,13 @@ def scenes(wizard, port, number):
     joe.see("@@", "At round table, Ann smiles")
     wizard.see("+places", "round table .*(Joe and Ann|Ann and Joe)", no=["smiles"])
     wizard.see("+join 1", "no free seat")
+    joe.see("look", "Places to sit: 2", "At round table: (Joe and Ann|Ann and Joe)", no=["At bench"])
     ann.see("+join bench", "You join bench")
+    joe.see("look", "At round table: Joe\\s", "At bench: Ann")
     joe.see("+place/remove 1", "Removed: round table")
     ann.see("+places", "2. bench .*Ann", no=["round table"])
     ann.see("+depart", "You leave bench")
+    joe.see("look", "Places to sit: 1", no=["At bench"])
 
     yield "views"
     joe.see("+view/set window=The [add(1,1)] streets", "window of Bar: set")
