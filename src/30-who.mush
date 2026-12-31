@@ -6,17 +6,17 @@
 @powers long_fingers
 @parent system
 &TITLE People
-# The fields of +finger. Their names have 12 characters at most
+# The fields of $finger. Their names have 12 characters at most
 &FIELDS Fullname Pronouns Position Timezone Times Plan Quote Homepage
-&C_WHO $+who:@pemit %#=[u(WHO,lwho(),config(mush_name))]
-&C_WHO_NAME $+who *:@pemit %#=[u(WHO,trim(squish(iter(lwho(),ifelse(strmatch(name(%i0),%0*),%i0,)))),Players %0*)]
-&C_WHERE $+where:@pemit %#=[u(WHERE)]
-&C_WHERE_ONE $+where *:@pemit %#=[u(WHERE_ONE,u(#{core}/PLAYER,%0))]
-&C_FINGER $+finger:@pemit %#=[u(FINGER,%#)]
-&C_FINGER_ONE $+finger *:@pemit %#=[u(FINGER,u(#{core}/PLAYER,%0))]
-&C_SET $+finger/set *=*:@pemit %#=[u(SET,u(FIELD,%0),%0,%1)]
-&C_CLEAR $+finger/clear *:@pemit %#=[u(SET,u(FIELD,%0),%0,)]
-&C_LAST $+last *:@pemit %#=[u(LAST_SEEN,u(#{core}/PLAYER,%0))]
+&C_WHO $$who:@pemit %#=[u(WHO,lwho(),config(mush_name))]
+&C_WHO_NAME $$who *:@pemit %#=[u(WHO,trim(squish(iter(lwho(),ifelse(strmatch(name(%i0),%0*),%i0,)))),Players %0*)]
+&C_WHERE $$where:@pemit %#=[u(WHERE)]
+&C_WHERE_ONE $$where *:@pemit %#=[u(WHERE_ONE,u(#{core}/PLAYER,%0))]
+&C_FINGER $$finger:@pemit %#=[u(FINGER,%#)]
+&C_FINGER_ONE $$finger *:@pemit %#=[u(FINGER,u(#{core}/PLAYER,%0))]
+&C_SET $$finger/set *=*:@pemit %#=[u(SET,u(FIELD,%0),%0,%1)]
+&C_CLEAR $$finger/clear *:@pemit %#=[u(SET,u(FIELD,%0),%0,)]
+&C_LAST $$last *:@pemit %#=[u(LAST_SEEN,u(#{core}/PLAYER,%0))]
 &ACONNECT @switch/now [u(#{core}/ONLINE,%#)]=1,{think set(me,DL_[u(#{core}/ID,%#)]:[secs()])}
 &ADISCONNECT @switch/now [or(not(hastype(%#,PLAYER)),hasflag(%#,DARK),hasflag(%#,CONNECTED))]=0,{think set(me,DL_[u(#{core}/ID,%#)]:[secs()])}
 &PLACE [setq(0,loc(%0))][ifelse(and(findable(%#,%0),t(%q0)),name(%q0),-)]
@@ -25,7 +25,7 @@
   [iter(ulocal(#{core}/SORTED,%0),%r[u(ROW,%i0)],%b,@@)][u(#{core}/FOOT)]
   %r[words(%0)] [ifelse(eq(words(%0),1),player,players)] connected.
 &ROW
-  [clickable(+finger [name(%0)],u(#{core}/CELL,u(#{core}/PNAME,%0),21))][rjust(u(#{core}/DUR,conn(%0)),8)]
+  [clickable($finger [name(%0)],u(#{core}/CELL,u(#{core}/PNAME,%0),21))][rjust(u(#{core}/DUR,conn(%0)),8)]
   [rjust(u(#{core}/DUR,idle(%0)),8)]%b%b%b[u(#{core}/CELL,ulocal(PLACE,%0),37)]
 &WHERE
   [setq(1,trim(squish(iter(lwho(),ifelse(findable(%#,%i0),%i0,)))))][setq(2,setunion(iter(%q1,loc(%i0)),))]
@@ -43,20 +43,20 @@
   [switch(%0,#-*,Who is that?,[setq(1,u(#{core}/ID,%0))][u(#{core}/HEAD,name(%0))]%r%b%b[ulocal(SEEN,%0)].
   [setq(2,ulocal(#{zones}/SERVICE,%0))][ifelse(strlen(%q2),%r[u(#{core}/KEY,ljust(%b%bServes in:,14))][wrap(%q2,62,left,,,14)],)]
   [iter(v(FIELDS),ifelse(hasattr(me,DP_%q1_%i0),%r[u(#{core}/KEY,ljust(%b%b%i0:,14))][wrap(get(me/DP_%q1_%i0),62,left,,,14)],),%b,@@)]
-  [u(#{core}/FOOT)][ifelse(strmatch(%0,%#),%rTo tell more: +finger/set plan=I look for a crew.,)])]
+  [u(#{core}/FOOT)][ifelse(strmatch(%0,%#),%rTo tell more: $finger/set plan=I look for a crew.,)])]
 &SET
   [ifelse(%0,set(me,DP_[u(#{core}/ID,%#)]_%0:[left(%2,1000)])[ifelse(strlen(%2),%0: %2,%0: nothing.)],
   There is no "%1" here. You can tell: [itemize(v(FIELDS))].)]
-&HELP_WHO +who
+&HELP_WHO $who
   who is connected, for how long, and where
-  +who <name>: only the names that begin with these letters. The place of somebody who has the flag UNFINDABLE is not shown.
-&HELP_WHERE +where
+  $who <name>: only the names that begin with these letters. The place of somebody who has the flag UNFINDABLE is not shown.
+&HELP_WHERE $where
   the places where the players are
-  +where <player> tells where one player is.
-&HELP_FINGER +finger <player>
+  $where <player> tells where one player is.
+&HELP_FINGER $finger <player>
   what a player tells about themselves, and when they were last seen
-  +finger/set <field>=<text>: tell something about yourself.
-  +finger/clear <field>: take it back.
+  $finger/set <field>=<text>: tell something about yourself.
+  $finger/clear <field>: take it back.
   The fields are Fullname, Pronouns, Position, Timezone, Times, Plan, Quote and Homepage. Everybody can read them: do not write what must stay private.
-&HELP_LAST +last <player>
+&HELP_LAST $last <player>
   when a player was last seen

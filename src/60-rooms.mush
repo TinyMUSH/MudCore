@@ -15,8 +15,8 @@
 &MAX 5
 &EVERY 3,13,23,33,43,53 * * * *
 # ROOMS: <room>:<where it begins>:<exit in>
-&C_ROOM $+room:@switch/first/now 1=[not(t(u(MODELS,%l)))],{@pemit %#=There is no passing room here.},[gte(ulocal(COUNT,%l),v(MAX))],{@pemit %#=There are enough of them for now: go into one of the others.},[u(CHOOSE,%l)],{@pemit %#=[u(BUILD,%l,%q1,%q2)];@switch/now [t(parent(%l))]=1,{@parent [before(last(v(ROOMS)),:)]=[parent(%l)]}},{@pemit %#=The model of this room is not complete.}
-&C_TEST $+room/test:@pemit %#=[ifelse(u(CHOOSE,%l),Name: %q1%rDescription: %q2,There is no passing room here.)]
+&C_ROOM $$room:@switch/first/now 1=[not(t(u(MODELS,%l)))],{@pemit %#=There is no passing room here.},[gte(ulocal(COUNT,%l),v(MAX))],{@pemit %#=There are enough of them for now: go into one of the others.},[u(CHOOSE,%l)],{@pemit %#=[u(BUILD,%l,%q1,%q2)];@switch/now [t(parent(%l))]=1,{@parent [before(last(v(ROOMS)),:)]=[parent(%l)]}},{@pemit %#=The model of this room is not complete.}
+&C_TEST $$room/test:@pemit %#=[ifelse(u(CHOOSE,%l),Name: %q1%rDescription: %q2,There is no passing room here.)]
 &MODEL_OF [setq(9,ulocal(%0/ROOM_MODEL))][ifelse(t(%q9),%q9,get(%0/MODEL_ROOMS))]
 &MODELS [setq(5,ulocal(MODEL_OF,%0))][ifelse(isdbref(%q5),iter(lattr(%q5/RNAME_*),after(%i0,_)),)]
 &COUNT [words(graball(v(ROOMS),*:%0:*))]
@@ -36,10 +36,10 @@
 &IS_EMPTY [not(words(ulocal(#{core}/PEOPLE,%0)))]
 &TICK @dolist/now [v(ROOMS)]={@switch/now [ulocal(IS_EMPTY,before(##,:))]=1,{@trigger/now me/REMOVE=##}}
 &REMOVE @dolist/now [lcon(before(%0,:))]={@tel ##=[before(after(%0,:),:)]};think set(me,ROOMS:[remove(v(ROOMS),%0)]);@destroy/override/instant [after(after(%0,:),:)];@destroy/override/instant [before(%0,:)]
-&HELP_ROOM +room
+&HELP_ROOM $room
   find a room that exists only while somebody is there
-  In some places there are more doors than anybody ever counted. +room opens one of them. The room goes away a few minutes after the last visitor.
-&HELP_ROOM_BUILD +room/test
+  In some places there are more doors than anybody ever counted. $room opens one of them. The room goes away a few minutes after the last visitor.
+&HELP_ROOM_BUILD $room/test
   see a room without making it, and how to write a model
   Give a model to your room: &MODEL_ROOMS here=#123. The room and the model must have the same owner as MudCore.
   On #123: &RNAME_SIT #123=$Color Sitting Room, then &RDESC_SIT #123=This $mood room is decorated in $color. Each word has its values: &P_COLOR #123=red|blue|green and &P_MOOD #123=cheerful|gloomy.

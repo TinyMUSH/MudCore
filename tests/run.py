@@ -104,24 +104,24 @@ def scenes(wizard, port, number):
 
     yield "help"
     joe.see("$help", "Wardrobe", "Doors", r"where, finger")
-    joe.see("$help who", r"\+who\n", "connected")
+    joe.see("$help who", r"\$who\n", "connected")
     joe.see("$help mudcore", "Lydia Leong")
     joe.see("$help nothing at all", "no page")
     joe.see("$help place", "Several pages")
 
     yield "people"
-    joe.see("+who", "Joe", "Ann", r"\d players connected")
-    joe.see("+who a", "Ann", no=[r"\nJoe"])
-    joe.see("+finger/set plan=I look, for; [add(1,1)] crews", r"Plan: I look, for; 2 crews")
-    ann.see("+finger joe", "Connected for", "2 crews")
-    joe.see("+finger/set secret=x", "There is no")
-    joe.see("+finger/clear plan", "Plan: nothing")
-    ann.see("+finger joe", "Connected for", no=["crews"])
-    ann.see("+last wizard", "Wizard: Connected")
-    ann.see("+where joe", "Joe is in")
+    joe.see("$who", "Joe", "Ann", r"\d players connected")
+    joe.see("$who a", "Ann", no=[r"\nJoe"])
+    joe.see("$finger/set plan=I look, for; [add(1,1)] crews", r"Plan: I look, for; 2 crews")
+    ann.see("$finger joe", "Connected for", "2 crews")
+    joe.see("$finger/set secret=x", "There is no")
+    joe.see("$finger/clear plan", "Plan: nothing")
+    ann.see("$finger joe", "Connected for", no=["crews"])
+    ann.see("$last wizard", "Wizard: Connected")
+    ann.see("$where joe", "Joe is in")
     wizard.command(f"@tel *Joe={room}")
     joe.see("@set me=UNFINDABLE", "Set")
-    ann.see("+where joe", "does not say where")
+    ann.see("$where joe", "does not say where")
     joe.see("@set me=!UNFINDABLE", "Cleared")
 
     for player in (joe, ann, wizard):
@@ -146,6 +146,26 @@ def scenes(wizard, port, number):
     ann.see("$help here", "open the tap", no=["sing"])
     ann.see("$help", r"In every bar +song", r"Doors +knock")
 
+    ann.see("$help $who", "Help: who")
+    ann.see("+who", "Huh")
+    joe.command("@create Old Bell")
+    joe.command("&HELP Old Bell=Ring it with: ring [add(1,1)]|Once is enough")
+    joe.see("$help old bell", "Nobody has written", "HELP=visual")
+    joe.command("@set Old Bell/HELP=visual")
+    joe.see("$help old bell", r"--=\[ Old Bell \]=", r"ring \[add\(1,1\)\]", "\nOnce is enough")
+    ann.see("$help bell", "no page about")
+    joe.command("drop Old Bell")
+    joe.command("@set Old Bell/HELP=!visual")
+    ann.see("$help bell", "Nobody has written how to use this: Old Bell", no=["visual"])
+    joe.command("@set Old Bell/HELP=visual")
+    ann.see("$help bell", "Once is enough")
+    joe.command("&HELP_RING Old Bell=ring bell|make a loud sound")
+    joe.command("@set Old Bell/HELP_RING=visual")
+    joe.see("$help bell", "Once is enough", "ring bell +make a loud sound")
+    joe.see("$help ring", "make a loud sound")
+    ann.see("$help who", "Help: who")
+    joe.command("@destroy/instant Old Bell")
+
     yield "looks"
     ann.see("look", r"--=\[ Bar \]=--", "People: .*Joe")
     joe.command("&LABEL_PEOPLE here=Drinkers:")
@@ -155,78 +175,78 @@ def scenes(wizard, port, number):
     joe.command("&EXITS_AS here=")
 
     yield "places"
-    joe.see("+places", "no special place")
-    ann.see("+place/add chair=1", "not yours")
-    joe.see("+place/add round table=2", "Added: round table, with 2 seats")
-    joe.see("+place/add bench=1", "Added")
-    joe.see("+join 1", "You join round table")
-    ann.see("+join joe", "You join round table")
-    ann.see("+tt :smiles.", "At round table, Ann smiles")
+    joe.see("$places", "no special place")
+    ann.see("$place/add chair=1", "not yours")
+    joe.see("$place/add round table=2", "Added: round table, with 2 seats")
+    joe.see("$place/add bench=1", "Added")
+    joe.see("$join 1", "You join round table")
+    ann.see("$join joe", "You join round table")
+    ann.see("$tt :smiles.", "At round table, Ann smiles")
     joe.see("@@", "At round table, Ann smiles")
-    wizard.see("+places", "round table .*(Joe and Ann|Ann and Joe)", no=["smiles"])
-    wizard.see("+join 1", "no free seat")
+    wizard.see("$places", "round table .*(Joe and Ann|Ann and Joe)", no=["smiles"])
+    wizard.see("$join 1", "no free seat")
     joe.see("look", "Places to sit: .1. round table, .2. bench", "At round table: (Joe and Ann|Ann and Joe)", no=["At bench"])
-    ann.see("+join bench", "You join bench")
+    ann.see("$join bench", "You join bench")
     joe.see("look", "At round table: Joe\\s", "At bench: Ann")
-    joe.see("+place/remove 1", "Removed: round table")
-    ann.see("+places", "2. bench .*Ann", no=["round table"])
-    ann.see("+depart", "You leave bench")
+    joe.see("$place/remove 1", "Removed: round table")
+    ann.see("$places", "2. bench .*Ann", no=["round table"])
+    ann.see("$depart", "You leave bench")
     joe.see("look", "Places to sit: .2. bench", no=["At bench"])
-    joe.see("+place/add the big desk=2", "Added")
+    joe.see("$place/add the big desk=2", "Added")
     joe.command("think set(here,RESERVED_3:[num(me)])")
     joe.command("@set here/RESERVED_3=visual")
     ann.see("look", ".2. bench, .3. big desk")
-    ann.see("+join desk", "You join the big desk")
-    ann.see("+places", "1 free +.1 reserved. Ann")
-    wizard.see("+join desk", "still free there is reserved")
-    joe.see("+join desk", "You join the big desk")
-    ann.see("+places", "0 free", no=["reserved"])
-    wizard.see("+join desk", "no free seat")
-    ann.command("+depart")
-    wizard.see("+join desk", "You join the big desk")
-    wizard.command("+depart")
-    joe.command("+depart")
-    joe.see("+place/remove 3", "Removed: the big desk")
+    ann.see("$join desk", "You join the big desk")
+    ann.see("$places", "1 free +.1 reserved. Ann")
+    wizard.see("$join desk", "still free there is reserved")
+    joe.see("$join desk", "You join the big desk")
+    ann.see("$places", "0 free", no=["reserved"])
+    wizard.see("$join desk", "no free seat")
+    ann.command("$depart")
+    wizard.see("$join desk", "You join the big desk")
+    wizard.command("$depart")
+    joe.command("$depart")
+    joe.see("$place/remove 3", "Removed: the big desk")
     joe.command("&RESERVED_3 here=")
 
     yield "views"
-    joe.see("+view/set window=The [add(1,1)] streets", "window of Bar: set")
-    ann.see("+view win", "The 2 streets")
-    ann.see("+view/set window=x", "not yours")
+    joe.see("$view/set window=The [add(1,1)] streets", "window of Bar: set")
+    ann.see("$view win", "The 2 streets")
+    ann.see("$view/set window=x", "not yours")
     joe.command("&VIEW_FLOOR here=[add(2,2)] tiles")
     joe.command("@set here/VIEW_FLOOR=visual")
-    ann.see("+view", "floor, window")
-    ann.see("+view floor", r"\[add\(2,2\)\] tiles")
+    ann.see("$view", "floor, window")
+    ann.see("$view floor", r"\[add\(2,2\)\] tiles")
     joe.command("@create Lamp")
     joe.command("drop Lamp")
-    joe.see("+view/set lamp/bulb=Hot", "bulb of Lamp: set")
-    ann.see("+view lamp/bulb", "Hot")
-    joe.see("+view/set win=", "removed")
-    ann.see("+view", "Lamp: bulb", no=["window"])
+    joe.see("$view/set lamp/bulb=Hot", "bulb of Lamp: set")
+    ann.see("$view lamp/bulb", "Hot")
+    joe.see("$view/set win=", "removed")
+    ann.see("$view", "Lamp: bulb", no=["window"])
 
     ann.see("look", "Places to sit: .2. bench", "Look closer: floor")
 
     yield "wardrobe"
-    ann.see("+ds/save face=A round face.", "Saved: face")
-    ann.see("+ds/save coat=A blue coat.", "Saved: coat")
-    ann.see("+ds/wear face, coat", "You wear: face and coat", "type this line once")
+    ann.see("$ds/save face=A round face.", "Saved: face")
+    ann.see("$ds/save coat=A blue coat.", "Saved: coat")
+    ann.see("$ds/wear face, coat", "You wear: face and coat", "type this line once")
     ann.command(f"@desc me=[u({number('wardrobe')}/LOOK,num(me))]")
     joe.see("look ann", r"A round face\. A blue coat\.")
-    ann.see("+ds/off coat", "You wear: face", no=["type this line"])
+    ann.see("$ds/off coat", "You wear: face", no=["type this line"])
     joe.see("look ann", r"A round face\.", no=["coat"])
-    ann.see("+ds/wear hat", "do not have: hat")
+    ann.see("$ds/wear hat", "do not have: hat")
 
     yield "voices"
-    joe.see("+name Wizard", "name of another player")
-    joe.see("+name Lord Chantris", "now hear: Lord Chantris")
+    joe.see("$name Wizard", "name of another player")
+    joe.see("$name Lord Chantris", "now hear: Lord Chantris")
     joe.command("say hello")
     ann.see("@@", 'Lord Chantris says,? "hello')
-    ann.see("+name/who", "Lord Chantris is Joe")
-    joe.see("+name/off", "Joe again")
-    joe.see("+mutter ann=I will <be there> at noon", "You mutter to Ann")
+    ann.see("$name/who", "Lord Chantris is Joe")
+    joe.see("$name/off", "Joe again")
+    joe.see("$mutter ann=I will <be there> at noon", "You mutter to Ann")
     ann.see("@@", 'mutters to Ann: "I will be there at noon"')
     wizard.see("@@", 'mutters to Ann: ".*be there', no=["{", "<"])
-    joe.see("+mutter bob=x", "Nobody by that name")
+    joe.see("$mutter bob=x", "Nobody by that name")
 
     yield "ways and doors"
     joe.command("@open Door;north;n")
@@ -236,7 +256,7 @@ def scenes(wizard, port, number):
     wizard.command(f"@chown {cellar}=*Joe")
     joe.command(f"@link door={cellar}")
     joe.command(f"@parent door={number('door_parent')}")
-    joe.see("+compass", "Cellar|Door")
+    joe.see("$compass", "Cellar|Door")
     joe.see(f"@open/location {cellar}=Door;south;s={room}", "")
     wizard.command(f"@tel me={cellar}")
     back = wizard.value(f"first(lexits({cellar}))")
@@ -244,101 +264,101 @@ def scenes(wizard, port, number):
     if not back.startswith("#-"):
         wizard.command(f"@parent {back}={number('door_parent')}")
 
-    ann.see("+path cellar", "To go to Cellar: Door")
-    joe.see("+path/add The Deep", "called the_deep")
-    wizard.see("+path nowhere at all", "do not know where")
-    joe.see("+lock door", "You lock the door")
+    ann.see("$path cellar", "To go to Cellar: Door")
+    joe.see("$path/add The Deep", "called the_deep")
+    wizard.see("$path nowhere at all", "do not know where")
+    joe.see("$lock door", "You lock the door")
     ann.see("door", "The door is locked")
-    ann.see("+unlock door", "do not have the key")
-    ann.see("+knock door", "You knock")
+    ann.see("$unlock door", "do not have the key")
+    ann.see("$knock door", "You knock")
     wizard.see("@@", "Somebody knocks")
-    joe.see("+key/add door=ann", "Ann now opens this door")
-    joe.see("+keys door", "keys of this door: Ann")
-    ann.see("+unlock door", "You unlock the door")
-    joe.see("+shout Hey", "You shout")
+    joe.see("$key/add door=ann", "Ann now opens this door")
+    joe.see("$keys door", "keys of this door: Ann")
+    ann.see("$unlock door", "You unlock the door")
+    joe.see("$shout Hey", "You shout")
     ann.see("door", "You open the door", "Cellar")
     wizard.command(f"@tel *Ann={room}")
 
     yield "groups"
-    joe.see("+group/create eagles=Pilots", "Only the staff")
-    wizard.see("+group/create eagles=The Pilots", "Group created: eagles")
-    ann.see("+group/join eag", "Ask one of its leaders: Wizard")
-    wizard.see("+group/add eagles=joe", "Joe is now a member")
-    wizard.see("+group/rank eagles/joe=Captain", "Joe in The Pilots: Captain")
-    wizard.see("+group/open eagles", "Everybody can now join")
-    ann.see("+group/join eag", "Ann joins The Pilots")
-    ann.see("+group eagles", "Ann .*Member", "Joe .*Captain", "Wizard .*leader")
-    ann.see("+group/remove eagles=joe", "do not lead")
+    joe.see("$group/create eagles=Pilots", "Only the staff")
+    wizard.see("$group/create eagles=The Pilots", "Group created: eagles")
+    ann.see("$group/join eag", "Ask one of its leaders: Wizard")
+    wizard.see("$group/add eagles=joe", "Joe is now a member")
+    wizard.see("$group/rank eagles/joe=Captain", "Joe in The Pilots: Captain")
+    wizard.see("$group/open eagles", "Everybody can now join")
+    ann.see("$group/join eag", "Ann joins The Pilots")
+    ann.see("$group eagles", "Ann .*Member", "Joe .*Captain", "Wizard .*leader")
+    ann.see("$group/remove eagles=joe", "do not lead")
     ann.see(f"think <[u({number('groups')}/IS_MEMBER,eagles,%#)][u({number('groups')}/IS_MEMBER,nothing,%#)]>", "<10>")
-    ann.see("+group/leave eagles", "Ann leaves")
-    wizard.see("+group/delete eagles", "Group deleted")
-    ann.see("+groups", "no group yet")
+    ann.see("$group/leave eagles", "Ann leaves")
+    wizard.see("$group/delete eagles", "Group deleted")
+    ann.see("$groups", "no group yet")
 
     yield "zones"
     zones = number("zones")
     wizard.command(f"@tel me={room}")
-    ann.see("+zones", "no zone yet")
-    ann.see("+zone", "in no zone")
-    ann.see("+zone/create Moon", "Only the staff")
+    ann.see("$zones", "no zone yet")
+    ann.see("$zone", "in no zone")
+    ann.see("$zone/create Moon", "Only the staff")
 
     for name in ("The Moon", "Alpha", "Eagle One"):
-        wizard.see(f"+zone/create {name}", f"Zone created: {name}")
+        wizard.see(f"$zone/create {name}", f"Zone created: {name}")
 
-    wizard.see("+zone/create alpha", "This zone exists")
-    wizard.see("+zone/create a/b", "A name begins")
-    wizard.see("+zone/create 1b", "A name begins")
-    wizard.see("+zone/move alpha=moon", "Alpha is now inside The Moon")
-    wizard.see("+zone oon", "no zone")
-    wizard.see("+zone/move eagle=alpha", "Eagle One is now inside Alpha")
-    wizard.see("+zone/move the moon=eagle", "cannot be inside itself")
-    wizard.see("+zone/delete alpha", "There are zones inside")
+    wizard.see("$zone/create alpha", "This zone exists")
+    wizard.see("$zone/create a/b", "A name begins")
+    wizard.see("$zone/create 1b", "A name begins")
+    wizard.see("$zone/move alpha=moon", "Alpha is now inside The Moon")
+    wizard.see("$zone oon", "no zone")
+    wizard.see("$zone/move eagle=alpha", "Eagle One is now inside Alpha")
+    wizard.see("$zone/move the moon=eagle", "cannot be inside itself")
+    wizard.see("$zone/delete alpha", "There are zones inside")
     alpha = wizard.value(f"u({zones}/FIND,alpha)")
     wizard.see(f"@chzone {room}={alpha}", "Zone changed")
-    ann.see("+zone eagle", "Inside: +Alpha, The Moon")
-    ann.see("+zones", "  The Moon", "     Alpha .*you are here", "        Eagle One")
-    ann.see("+zone", "Alpha", "Inside: +The Moon", "Led by: +nobody", "Zones: +Eagle One", "not a member")
+    ann.see("$zone eagle", "Inside: +Alpha, The Moon")
+    ann.see("$zones", "  The Moon", "     Alpha .*you are here", "        Eagle One")
+    ann.see("$zone", "Alpha", "Inside: +The Moon", "Led by: +nobody", "Zones: +Eagle One", "not a member")
 
     yield "zone members"
-    ann.see("+ranks", "Alpha has no ranks yet", no=["rank/names"])
-    ann.see("+rank/names here=A|B", "Only the staff")
-    wizard.see("+roster/add alpha=joe", "Joe is now a member of Alpha: Member")
-    wizard.see("+rank joe=1", "no ranks yet")
-    wizard.see("+rank/names alpha=Only", "two ranks at least")
-    wizard.see("+rank/names alpha=Visitor|Crew||crew|Section Chief|Commander", "Visitor, Crew, Section Chief, Commander")
-    joe.see("+ranks", "0. Visitor", "3. Commander +manages", "You are: Visitor")
-    joe.see("+ranks eagle", "They are those of Alpha", "You are: Visitor")
-    joe.see("+roster/add alpha=ann", "You do not manage Alpha")
-    wizard.see("+rank joe=9", "no such rank")
-    wizard.see("+rank joe=*", "no such rank")
-    wizard.see("+rank nobody=crew", "Who is that")
-    wizard.see("+rank ann=crew", "Ann is not a member of Alpha")
-    wizard.see("+rank alpha/joe=com", "Joe in Alpha: Commander")
+    ann.see("$ranks", "Alpha has no ranks yet", no=["rank/names"])
+    ann.see("$rank/names here=A|B", "Only the staff")
+    wizard.see("$roster/add alpha=joe", "Joe is now a member of Alpha: Member")
+    wizard.see("$rank joe=1", "no ranks yet")
+    wizard.see("$rank/names alpha=Only", "two ranks at least")
+    wizard.see("$rank/names alpha=Visitor|Crew||crew|Section Chief|Commander", "Visitor, Crew, Section Chief, Commander")
+    joe.see("$ranks", "0. Visitor", "3. Commander +manages", "You are: Visitor")
+    joe.see("$ranks eagle", "They are those of Alpha", "You are: Visitor")
+    joe.see("$roster/add alpha=ann", "You do not manage Alpha")
+    wizard.see("$rank joe=9", "no such rank")
+    wizard.see("$rank joe=*", "no such rank")
+    wizard.see("$rank nobody=crew", "Who is that")
+    wizard.see("$rank ann=crew", "Ann is not a member of Alpha")
+    wizard.see("$rank alpha/joe=com", "Joe in Alpha: Commander")
     joe.see("@@", "gives you a rank in Alpha: Commander")
-    joe.see("+rank joe=crew", "cannot give up")
-    joe.see("+roster/remove alpha=me", "cannot give up")
-    joe.see("+roster/add alpha=ann", "Ann is now a member of Alpha: Visitor")
-    joe.see("+rank ann=section", "Ann in Alpha: Section Chief")
-    ann.see("+rank ann=commander", "do not manage")
-    joe.see("+rank/chiefs alpha=section", "Only the staff")
-    wizard.see("+rank/chiefs alpha=section", "managed from the rank: Section Chief")
-    ann.see("+rank ann=commander", "lower than yours")
-    ann.see("+rank joe=crew", "do not have a higher rank than Joe")
-    ann.see("+roster/remove alpha=joe", "do not have a higher rank than Joe")
-    ann.see("+roster/add alpha=wizard", "Wizard is now a member")
-    ann.see("+rank wizard=section", "lower than yours")
-    ann.see("+rank wizard=crew", "Wizard in Alpha: Crew")
-    ann.see("+roster/remove alpha=wizard", "no longer a member")
-    ann.see("+zone", "Led by: +Joe", "Members: +2, 2 connected", "You are: +Section Chief")
+    joe.see("$rank joe=crew", "cannot give up")
+    joe.see("$roster/remove alpha=me", "cannot give up")
+    joe.see("$roster/add alpha=ann", "Ann is now a member of Alpha: Visitor")
+    joe.see("$rank ann=section", "Ann in Alpha: Section Chief")
+    ann.see("$rank ann=commander", "do not manage")
+    joe.see("$rank/chiefs alpha=section", "Only the staff")
+    wizard.see("$rank/chiefs alpha=section", "managed from the rank: Section Chief")
+    ann.see("$rank ann=commander", "lower than yours")
+    ann.see("$rank joe=crew", "do not have a higher rank than Joe")
+    ann.see("$roster/remove alpha=joe", "do not have a higher rank than Joe")
+    ann.see("$roster/add alpha=wizard", "Wizard is now a member")
+    ann.see("$rank wizard=section", "lower than yours")
+    ann.see("$rank wizard=crew", "Wizard in Alpha: Crew")
+    ann.see("$roster/remove alpha=wizard", "no longer a member")
+    ann.see("$zone", "Led by: +Joe", "Members: +2, 2 connected", "You are: +Section Chief")
 
     yield "zones inside zones"
-    wizard.see("+rank/names eagle=Passenger|Crew|Pilot", "Passenger, Crew, Pilot")
-    ann.see("+roster/add eagle=ann", "do not manage")
-    joe.see("+roster/add eagle=ann", "Ann is now a member of Eagle One: Passenger")
-    joe.see("+rank eagle/ann=pilot", "Ann in Eagle One: Pilot")
-    joe.see("+roster/remove alpha=ann", "no longer a member of Alpha")
-    joe.see("+roster", "Joe .*Commander .*connected", "Eagle One: Ann")
-    joe.see("+rank ann", r"Ann: Eagle One \(Pilot\)")
-    joe.see("+finger ann", r"Serves in: +Eagle One \(Pilot\)")
+    wizard.see("$rank/names eagle=Passenger|Crew|Pilot", "Passenger, Crew, Pilot")
+    ann.see("$roster/add eagle=ann", "do not manage")
+    joe.see("$roster/add eagle=ann", "Ann is now a member of Eagle One: Passenger")
+    joe.see("$rank eagle/ann=pilot", "Ann in Eagle One: Pilot")
+    joe.see("$roster/remove alpha=ann", "no longer a member of Alpha")
+    joe.see("$roster", "Joe .*Commander .*connected", "Eagle One: Ann")
+    joe.see("$rank ann", r"Ann: Eagle One \(Pilot\)")
+    joe.see("$finger ann", r"Serves in: +Eagle One \(Pilot\)")
 
     # %#, then the rank, then the zone: Joe commands the ship from above, Ann serves in the base with the ship
     def code(player, wanted, *calls):
@@ -347,35 +367,35 @@ def scenes(wizard, port, number):
     code(joe, "0111", "IS_MEMBER,%#,eagle", "IS_MEMBER,%#,alpha", "AT_LEAST,%#,pilot,eagle", "AT_LEAST,%#,commander")
     code(ann, "1110", "IS_MEMBER,%#,eagle", "IS_MEMBER,%#,the moon", "AT_LEAST,%#,pilot,eagle", "AT_LEAST,%#,visitor,alpha")
     code(ann, "0002", "AT_LEAST,%#,nothing,eagle", "AT_LEAST,%#,pilot,nowhere", "IS_MEMBER,%#,nowhere", "RANK_OF,%#,eagle")
-    wizard.see("+rank/names eagle=above", "ranks of the zone above")
-    ann.see("+ranks eagle", "You are: Section Chief")
-    ann.see("+roster/remove eagle=me", "no longer a member of Eagle One")
-    wizard.see("+zone/move eagle=nowhere", "in no other zone")
+    wizard.see("$rank/names eagle=above", "ranks of the zone above")
+    ann.see("$ranks eagle", "You are: Section Chief")
+    ann.see("$roster/remove eagle=me", "no longer a member of Eagle One")
+    wizard.see("$zone/move eagle=nowhere", "in no other zone")
 
     for name in ("eagle", "alpha", "the moon"):
-        wizard.see(f"+zone/delete {name}", "Zone deleted")
+        wizard.see(f"$zone/delete {name}", "Zone deleted")
 
-    ann.see("+zone", "in no zone")
-    ann.see("+zones", "no zone yet")
+    ann.see("$zone", "in no zone")
+    ann.see("$zones", "no zone yet")
 
     yield "many zones"
     costs = []
 
     for count in range(50):
-        wizard.command(f"+zone/create Zone {count:02}")
+        wizard.command(f"$zone/create Zone {count:02}")
 
         if count:
-            wizard.command(f"+zone/move zone {count:02}=zone {0 if count < 8 else count // 8:02}")
+            wizard.command(f"$zone/move zone {count:02}=zone {0 if count < 8 else count // 8:02}")
 
-    wizard.see("+zone/create One more", "too many zones")
-    wizard.command("+rank/names zone 00=A|B|C|D")
+    wizard.see("$zone/create One more", "too many zones")
+    wizard.command("$rank/names zone 00=A|B|C|D")
     crowd = wizard.value("iter(lnum(60),objid(create(Extra,10,t)))").split()
     members = "|".join(f"{who[1:].replace(':', '_')}^{turn % 4}" for turn, who in enumerate(crowd))
     first = wizard.value(f"edit(mid(objid(u({zones}/FIND,zone 00)),1,40),:,_)")
     wizard.command(f"&DM_{first} {zones}={members}")
-    wizard.see("+roster/add zone 00=ann", "Ann is now a member")
-    wizard.see("+rank zone 00/ann=d", "Ann in Zone 00: D")
-    ann.see("+roster/add zone 49=joe", "Joe is now a member of Zone 49")
+    wizard.see("$roster/add zone 00=ann", "Ann is now a member")
+    wizard.see("$rank zone 00/ann=d", "Ann in Zone 00: D")
+    ann.see("$roster/add zone 49=joe", "Joe is now a member of Zone 49")
 
     # The server stops at 2500 functions in one command
     for call in (f"u({zones}/TREE)", f"u({zones}/SHOW,u({zones}/FIND,zone 00))", f"u({zones}/ROSTER,u({zones}/FIND,zone 00))",
@@ -387,52 +407,52 @@ def scenes(wizard, port, number):
 
     print(f"    functions used with 50 zones: {costs}")
 
-    for command, wanted in (("+zones", "Zone 49 .*1 member"), ("+zone zone 00", "Members: +62, 2 connected"), ("+roster zone 00", "and 21 others"), ("+roster zone 00", "Zone 49: Joe"),
-                            ("+ranks zone 49", "You are: +D"), ("+rank joe", r"Zone 49 \(B\)"), (f"think <[u({zones}/AT_LEAST,%#,c,zone 49)]>", "<1>")):
+    for command, wanted in (("$zones", "Zone 49 .*1 member"), ("$zone zone 00", "Members: +62, 2 connected"), ("$roster zone 00", "and 21 others"), ("$roster zone 00", "Zone 49: Joe"),
+                            ("$ranks zone 49", "You are: +D"), ("$rank joe", r"Zone 49 \(B\)"), (f"think <[u({zones}/AT_LEAST,%#,c,zone 49)]>", "<1>")):
         ann.see(command, wanted, no=["LIMIT"])
 
     wizard.command(f"@trigger {zones}/TICK")
-    ann.see("+roster zone 49", "Joe")
+    ann.see("$roster zone 49", "Joe")
     wizard.command("@dolist " + " ".join(who.split(":")[0] for who in crowd) + "={@destroy/instant ##}")
     wizard.command(f"@trigger {zones}/TICK")
-    ann.see("+zone zone 00", "Members: +2, 2 connected")
+    ann.see("$zone zone 00", "Members: +2, 2 connected")
     wizard.command(f"@dolist [u({zones}/ALL)]={{@destroy/instant ##}}")
     wizard.command(f"@trigger {zones}/TICK")
-    ann.see("+zones", "no zone yet")
+    ann.see("$zones", "no zone yet")
 
     yield "friends and hours"
-    ann.see("+watch bill", "Who is that")
-    ann.see("+watch joe", "told when Joe comes")
+    ann.see("$watch bill", "Who is that")
+    ann.see("$watch joe", "told when Joe comes")
     joe.command("@@")
     joe.sock.sendall(b"QUIT\r\n")
     ann.see("@@", "Joe is gone")
     joe = Player("127.0.0.1", port, "Joe", PASSWORD)
     ann.see("@@", "Joe is here")
-    ann.see("+watch/off joe", "no longer watch Joe")
-    ann.see("+online", "Nothing is known")
+    ann.see("$watch/off joe", "no longer watch Joe")
+    ann.see("$online", "Nothing is known")
     wizard.command(f"@trigger {number('friends')}/TICK")
-    ann.see("+online joe", r"=+ +100%", r"0%")
-    ann.see("+online", r"=+ +[345]")
-    joe.see("+online/hide", "no longer counted")
-    ann.see("+online joe", "Nothing is known")
+    ann.see("$online joe", r"=+ +100%", r"0%")
+    ann.see("$online", r"=+ +[345]")
+    joe.see("$online/hide", "no longer counted")
+    ann.see("$online joe", "Nothing is known")
 
     yield "ambience"
-    ann.see("+ambience/add x", "not yours")
-    joe.see("+ambience/add Rain | wind; [add(1,1)] drops.", "Added")
-    joe.see("+ambience/every 1", "every 1 min")
-    joe.see("+ambience", r"1\. Rain / wind; 2 drops\.")
-    ann.see("+ambience/off", "silent for you")
+    ann.see("$ambience/add x", "not yours")
+    joe.see("$ambience/add Rain | wind; [add(1,1)] drops.", "Added")
+    joe.see("$ambience/every 1", "every 1 min")
+    joe.see("$ambience", r"1\. Rain / wind; 2 drops\.")
+    ann.see("$ambience/off", "silent for you")
     wizard.command(f"@trigger {number('ambience')}/TICK")
     joe.see("@@", "Rain / wind")
-    ann.see("+ambience/on", "again", no=["Rain"])
-    joe.see("+ambience/remove 1", "Removed")
+    ann.see("$ambience/on", "again", no=["Rain"])
+    joe.see("$ambience/remove 1", "Removed")
 
     yield "comments"
-    ann.see("+comment The door | is stuck", "Thank you")
-    ann.see("+comments", "not yours")
-    joe.see("+comments/all", r"Bar +1 ")
-    joe.see("+comments", "Ann, .*", "The door / is stuck")
-    joe.see("+comments/clear", "are gone")
+    ann.see("$comment The door | is stuck", "Thank you")
+    ann.see("$comments", "not yours")
+    joe.see("$comments/all", r"Bar +1 ")
+    joe.see("$comments", "Ann, .*", "The door / is stuck")
+    joe.see("$comments/clear", "are gone")
 
     yield "passing rooms"
     owner = wizard.value(f"owner({number('rooms')})")
@@ -443,16 +463,16 @@ def scenes(wizard, port, number):
                         ("P_TOOL", "sword|broom"), ("LINK_SIT", "type tool"), ("MODEL_ROOMS", "x")):
         wizard.command(f"&{name} {model}={value}")
 
-    joe.see("+room", "no passing room here")
+    joe.see("$room", "no passing room here")
     hall = wizard.value("create(Hall,10,r)")
     wizard.command(f"&MODEL_ROOMS {hall}={model}")
     wizard.command(f"@chown {hall}={owner}")
     wizard.command(f"@tel *Ann={hall}")
 
     for _ in range(4):
-        ann.see("+room/test", "Name: (Red|Blue) Room", "A (sword for the guard|broom for the servant), (red|blue)")
+        ann.see("$room/test", "Name: (Red|Blue) Room", "A (sword for the guard|broom for the servant), (red|blue)")
 
-    name = re.search("way in: (Red|Blue) Room", ann.see("+room", "way in"))[1]
+    name = re.search("way in: (Red|Blue) Room", ann.see("$room", "way in"))[1]
     passing = wizard.value(f"before(last(get({number('rooms')}/ROOMS)),:)")
     ann.see(name.lower(), f"{name} Room")
     wizard.command(f"@trigger {number('rooms')}/TICK")
@@ -470,19 +490,19 @@ def scenes(wizard, port, number):
     code = "x%[pemit%(%%#,CODE%[add%(40,2%)%]%)%]%[add%(40,2%)%];@pemit %%#=CODE%[add%(40,2%)%]},{@pemit %%#=CODE%[add%(40,2%)%]"
     wizard.command(f"@tel *Ann={room}")
 
-    for text in ("$help {}", "+who {}", "+where {}", "+finger {}", "+finger/set plan={}", "+finger/set {}=x", "+finger/clear {}", "+finger joe", "+last {}",
-                 "+place/add {}=1", "+places", "+place {}", "+join {}", "+join 2", "+tt {}", "+depart", "+place/remove {}", "+view/set hole={}", "+view/set {}=x",
-                 "+view", "+view hole", "+view {}", "+view/set hole=", "+ds/save hat={}", "+ds/save {}=x", "+ds/wear {}", "+ds/wear hat", "+ds", "+ds/show hat", "+ds/show {}",
-                 "+ds/add {}", "+ds/off {}", "+ds/delete {}", "+name {}", "+name", "+name/who", "+name {{{}", "say {}", "+name/off", "+mutter ann={}", "+mutter ann=<{}>", "+mutter ann=:{}", "+mutter {}=x",
-                 "+shout {}", "+path {}", "+path/add {}", "+path", "+path/remove {}", "+lock {}", "+unlock {}", "+knock {}", "+keys {}", "+key/add door={}",
-                 "+key/add {}=x", "+key/remove door={}", "+zone {}", "+zone/create {}", "+zone/move {}={}", "+zone/delete {}", "+roster {}", "+roster/add {}={}", "+roster/remove {}={}", "+ranks {}", "+rank {}", "+rank {}=1", "+rank me={}", "+rank/names {}={}", "+rank/chiefs {}={}", "+group {}", "+gwho {}", "+group/join {}", "+group/create {}=x", "+group/add {}=x", "+watch {}",
-                 "+watch/off {}", "+online {}", "+ambience/add {}", "+ambience", "+ambience/every {}", "+ambience/remove {}", "+ambience/remove 1", "+comment {}",
-                 "+comments", "+comments/clear", "look me", "look"):
+    for text in ("$help {}", "$who {}", "$where {}", "$finger {}", "$finger/set plan={}", "$finger/set {}=x", "$finger/clear {}", "$finger joe", "$last {}",
+                 "$place/add {}=1", "$places", "$place {}", "$join {}", "$join 2", "$tt {}", "$depart", "$place/remove {}", "$view/set hole={}", "$view/set {}=x",
+                 "$view", "$view hole", "$view {}", "$view/set hole=", "$ds/save hat={}", "$ds/save {}=x", "$ds/wear {}", "$ds/wear hat", "$ds", "$ds/show hat", "$ds/show {}",
+                 "$ds/add {}", "$ds/off {}", "$ds/delete {}", "$name {}", "$name", "$name/who", "$name {{{}", "say {}", "$name/off", "$mutter ann={}", "$mutter ann=<{}>", "$mutter ann=:{}", "$mutter {}=x",
+                 "$shout {}", "$path {}", "$path/add {}", "$path", "$path/remove {}", "$lock {}", "$unlock {}", "$knock {}", "$keys {}", "$key/add door={}",
+                 "$key/add {}=x", "$key/remove door={}", "$zone {}", "$zone/create {}", "$zone/move {}={}", "$zone/delete {}", "$roster {}", "$roster/add {}={}", "$roster/remove {}={}", "$ranks {}", "$rank {}", "$rank {}=1", "$rank me={}", "$rank/names {}={}", "$rank/chiefs {}={}", "$group {}", "$gwho {}", "$group/join {}", "$group/create {}=x", "$group/add {}=x", "$watch {}",
+                 "$watch/off {}", "$online {}", "$ambience/add {}", "$ambience", "$ambience/every {}", "$ambience/remove {}", "$ambience/remove 1", "$comment {}",
+                 "$comments", "$comments/clear", "look me", "look"):
         for player in (joe,):
             player.command(text.replace("{}", code))
 
-    for text in ("+zone/create Host", "+rank/names host={}|b|c", "+ranks host", "+roster/add host=joe", "+rank host/joe=1", "+rank joe", "+finger joe",
-                 "+zone host", "+zones", "+roster host", "+rank/chiefs host={}", "+zone/move {}={}", "+rank/names {}={}", "+zone/create {}", "+zone/delete {}", "+zone/delete host"):
+    for text in ("$zone/create Host", "$rank/names host={}|b|c", "$ranks host", "$roster/add host=joe", "$rank host/joe=1", "$rank joe", "$finger joe",
+                 "$zone host", "$zones", "$roster host", "$rank/chiefs host={}", "$zone/move {}={}", "$rank/names {}={}", "$zone/create {}", "$zone/delete {}", "$zone/delete host"):
         wizard.command(text.replace("{}", code))
 
     time.sleep(0.5)
@@ -500,7 +520,7 @@ def scenes(wizard, port, number):
         raise Failure("the hostile texts did not arrive")
 
     yield "data of destroyed players"
-    ann.see("+finger/set plan=Leave", "Plan: Leave")
+    ann.see("$finger/set plan=Leave", "Plan: Leave")
     who = number("who")
     before = wizard.value(f"words(lattr({who}/DP_*))")
     wizard.command("@destroy/override/instant *Ann")
@@ -587,17 +607,17 @@ def main():
 
                 # An update keeps the data of the players
                 if turn == 1:
-                    wizard.see("+group/create eagles=Kept", "Group created")
+                    wizard.see("$group/create eagles=Kept", "Group created")
                     # In MudCore 2.2, the zones were the ranks
                     old = build.find(wizard, "zones")
                     wizard.command(f"&{build.KEY} {old[0]}=ranks")
                 elif turn == 2:
-                    wizard.see("+groups", "Kept")
+                    wizard.see("$groups", "Kept")
 
                     if build.find(wizard, "zones") != old:
                         raise Failure("the object of the ranks did not become the one of the zones")
 
-                    wizard.see("+group/delete eagles", "Group deleted")
+                    wizard.see("$group/delete eagles", "Group deleted")
 
             found = {key: " ".join(build.find(wizard, key)) for key in objects}
             failed += play(wizard, args.port + 20, found.get, "installed")

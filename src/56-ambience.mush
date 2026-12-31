@@ -9,28 +9,28 @@
 &MAX 30
 &EVERY * * * * *
 # DA_<room>: text|text. DM_<room>: minutes between two of them. DQ_<player>: does not want them
-&C_LIST $+ambience:@pemit %#=[u(LIST,%l)]
-&C_ADD $+ambience/add *:@pemit %#=[u(ADD,%l,%0)]
-&C_REMOVE $+ambience/remove *:@pemit %#=[u(REMOVE,%l,%0)]
-&C_EVERY $+ambience/every *:@pemit %#=[u(PACE,%l,%0)]
-&C_OFF $+ambience/off:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:1)]The places are now silent for you. To hear them again: +ambience/on
-&C_ON $+ambience/on:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:)]You hear the life of the places again.
+&C_LIST $$ambience:@pemit %#=[u(LIST,%l)]
+&C_ADD $$ambience/add *:@pemit %#=[u(ADD,%l,%0)]
+&C_REMOVE $$ambience/remove *:@pemit %#=[u(REMOVE,%l,%0)]
+&C_EVERY $$ambience/every *:@pemit %#=[u(PACE,%l,%0)]
+&C_OFF $$ambience/off:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:1)]The places are now silent for you. To hear them again: $ambience/on
+&C_ON $$ambience/on:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:)]You hear the life of the places again.
 &ALL [get(me/DA_[u(#{core}/ID,%0)])]
 &MINUTES [max(1,trunc(default(me/DM_[u(#{core}/ID,%0)],10)))]
 &WANTS [not(hasattr(me,DQ_[u(#{core}/ID,%0)]))]
 &LIST
-  [setq(1,ulocal(ALL,%0))][switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours. To be left in peace: +ambience/off,not(strlen(%q1)),Nothing happens here by itself. Type: +ambience/add <text>,
+  [setq(1,ulocal(ALL,%0))][switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours. To be left in peace: $ambience/off,not(strlen(%q1)),Nothing happens here by itself. Type: $ambience/add <text>,
   [u(#{core}/HEAD,About [ulocal(MINUTES,%0)] min between two events)][iter(%q1,%r[rjust(inum(0),3)]. %i0,|,@@)][u(#{core}/FOOT)])]
 &ADD
   [setq(1,ulocal(ALL,%0))][switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,gte(words(%q1,|),v(MAX)),There is enough life here.,gt(add(strlen(%q1),strlen(%1)),7000),There is no more space.,
   [set(me,DA_[u(#{core}/ID,%0)]:%q1[ifelse(strlen(%q1),|,)][left(edit(%1,|,/),500)])]Added.)]
-&REMOVE [setq(1,ulocal(ALL,%0))][switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(and(isnum(%1),gt(%1,0),lte(%1,words(%q1,|)))),Which number? Type: +ambience,[set(me,DA_[u(#{core}/ID,%0)]:[ldelete(%q1,%1,|)])]Removed.)]
+&REMOVE [setq(1,ulocal(ALL,%0))][switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(and(isnum(%1),gt(%1,0),lte(%1,words(%q1,|)))),Which number? Type: $ambience,[set(me,DA_[u(#{core}/ID,%0)]:[ldelete(%q1,%1,|)])]Removed.)]
 &PACE [switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(and(isnum(%1),gt(%1,0))),How many minutes?,[set(me,DM_[u(#{core}/ID,%0)]:%1)]Something happens here about every %1 min.)]
 # Every minute, only for the rooms where somebody is
 &ROOMS [trim(squish(iter(setunion(iter(lwho(),loc(%i0)),),ifelse(and(t(%i0),hasattr(me,DA_[u(#{core}/ID,%i0)])),%i0,))))]
 &TICK think [iter(ulocal(ROOMS),ifelse(rand(ulocal(MINUTES,%i0)),,ulocal(HAPPENS,%i0)),%b,@@)]
 &HAPPENS [setq(1,ulocal(ALL,%0))][pemit(filter(WANTS,ulocal(#{core}/PEOPLE,%0)),extract(%q1,add(1,rand(words(%q1,|))),1,|))]
-&HELP_AMBIENCE +ambience/off
+&HELP_AMBIENCE $ambience/off
   stop, or hear again, the small events of the places
-  +ambience/on: hear them again.
-  If the room is yours: +ambience lists its events, +ambience/add <text> adds one, +ambience/remove <number> takes one away, +ambience/every <minutes> says how often one of them happens. They only happen when somebody is there.
+  $ambience/on: hear them again.
+  If the room is yours: $ambience lists its events, $ambience/add <text> adds one, $ambience/remove <number> takes one away, $ambience/every <minutes> says how often one of them happens. They only happen when somebody is there.

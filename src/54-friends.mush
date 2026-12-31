@@ -9,16 +9,16 @@
 &MAX 50
 &EVERY 7,22,37,52 * * * *
 # DF_<player>: the players that they watch. DH_<player>: 24 numbers, how often they were there at each hour. DQ_: not counted
-&C_LIST $+watch:@pemit %#=[u(LIST,ulocal(MINE,%#))]
-&C_ADD $+watch *:@pemit %#=[u(ADD,u(#{core}/PLAYER,%0),ulocal(MINE,%#))]
-&C_REMOVE $+watch/off *:@pemit %#=[u(REMOVE,u(#{core}/PLAYER,%0),ulocal(MINE,%#))]
-&C_HOURS $+online:@pemit %#=[u(CHART,The usual hours of [config(mush_name)],v(HOURS),v(SAMPLES),players)]
-&C_HOURS_ONE $+online *:@pemit %#=[u(ONE,u(#{core}/PLAYER,%0))]
-&C_HIDE $+online/hide:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:1)][set(me,DH_[u(#{core}/ID,%#)]:)]Your hours are no longer counted. To change your mind: +online/show
-&C_SHOW $+online/show:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:)]Your hours are counted again.
+&C_LIST $$watch:@pemit %#=[u(LIST,ulocal(MINE,%#))]
+&C_ADD $$watch *:@pemit %#=[u(ADD,u(#{core}/PLAYER,%0),ulocal(MINE,%#))]
+&C_REMOVE $$watch/off *:@pemit %#=[u(REMOVE,u(#{core}/PLAYER,%0),ulocal(MINE,%#))]
+&C_HOURS $$online:@pemit %#=[u(CHART,The usual hours of [config(mush_name)],v(HOURS),v(SAMPLES),players)]
+&C_HOURS_ONE $$online *:@pemit %#=[u(ONE,u(#{core}/PLAYER,%0))]
+&C_HIDE $$online/hide:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:1)][set(me,DH_[u(#{core}/ID,%#)]:)]Your hours are no longer counted. To change your mind: $online/show
+&C_SHOW $$online/show:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:)]Your hours are counted again.
 &MINE [trim(squish(iter(get(me/DF_[u(#{core}/ID,%0)]),u(#{core}/FROM_ID,%i0))))]
 &KEEP [set(me,DF_[u(#{core}/ID,%#)]:[iter(%0,u(#{core}/ID,%i0))])]
-&LIST [ifelse(words(%0),You are told when these players come: [u(#{core}/NAMES,%0)].[setq(1,trim(squish(iter(%0,ifelse(u(#{core}/ONLINE,%i0),%i0,)))))][ifelse(words(%q1),%b[u(#{core}/NAMES,%q1)] [ifelse(eq(words(%q1),1),is,are)] here now.,)],You watch nobody. Type: +watch <player>)]
+&LIST [ifelse(words(%0),You are told when these players come: [u(#{core}/NAMES,%0)].[setq(1,trim(squish(iter(%0,ifelse(u(#{core}/ONLINE,%i0),%i0,)))))][ifelse(words(%q1),%b[u(#{core}/NAMES,%q1)] [ifelse(eq(words(%q1),1),is,are)] here now.,)],You watch nobody. Type: $watch <player>)]
 &ADD [switch(1,not(t(%0)),Who is that?,strmatch(%0,%#),You always know when you come.,gte(words(%1),v(MAX)),You watch enough players already.,[u(KEEP,setunion(%1,%0))]You will be told when [name(%0)] comes and goes.)]
 &REMOVE [ifelse(t(match(%1,%0)),[u(KEEP,setdiff(%1,%0))]You no longer watch [name(%0)].,You do not watch this player.)]
 &WATCHERS [trim(squish(iter(setdiff(lwho(),%0),ifelse(t(match(ulocal(MINE,%i0),%0)),%i0,))))]
@@ -39,10 +39,10 @@
   %rIt is [timefmt($H:$M)] in the game.,Nothing is known yet. Come back in some days.)]
 &UNIT [switch(%1,players,[round(%0,1)],[round(mul(100,%0),0)]%%)]
 &ONE [ifelse(t(%0),[setq(5,get(me/DH_[u(#{core}/ID,%0)]))][ifelse(words(%q5),u(CHART,The usual hours of [name(%0)],%q5,v(SAMPLES),share),Nothing is known about the hours of [name(%0)].)],Who is that?)]
-&HELP_WATCH +watch <player>
+&HELP_WATCH $watch <player>
   be told when a player comes and goes
-  +watch alone gives your list, +watch/off <player> shortens it.
-&HELP_ONLINE +online
+  $watch alone gives your list, $watch/off <player> shortens it.
+&HELP_ONLINE $online
   the hours when there are people
-  +online <player>: the usual hours of one player, with the share of the days when they were there. The hours are those of the game.
-  +online/hide: your own hours are no longer counted, and forgotten. +online/show: they are counted again.
+  $online <player>: the usual hours of one player, with the share of the days when they were there. The hours are those of the game.
+  $online/hide: your own hours are no longer counted, and forgotten. $online/show: they are counted again.

@@ -7,12 +7,12 @@
 @parent system
 &TITLE Find your way
 &DEPTH 30
-&C_COMPASS $+compass:@pemit %#=[u(COMPASS,ulocal(#{core}/EXITS,%l))]
-&C_PATH $+path *:@pemit %#=[u(PATH,%l,trim(%0))]
-&C_GO $+go *:@pemit %#=[u(PATH,%l,trim(%0))]
-&C_PLACES $+path:@pemit %#=[u(LIST)]
-&C_ADD $+path/add *:@pemit %#=[ifelse(u(#{core}/OWNS,%#,%l),[set(me,PLACES:[u(#{core}/PUT,v(PLACES),u(#{core}/WORD,%0),u(#{core}/ID,%l))])]This place is now called [lcstr(u(#{core}/WORD,%0))].[ifelse(hasflag(%l,NAVIGABLE),,%rThe path can only pass here if you type: @set here=NAVIGABLE)],This room is not yours.)]
-&C_REMOVE $+path/remove *:@pemit %#=[setq(0,u(#{core}/FROM_ID,u(#{core}/GET,v(PLACES),u(#{core}/WORD,%0))))][ifelse(and(t(%q0),u(#{core}/OWNS,%#,%q0)),[set(me,PLACES:[u(#{core}/PUT,v(PLACES),u(#{core}/WORD,%0),)])]Removed.,You have no place by that name.)]
+&C_COMPASS $$compass:@pemit %#=[u(COMPASS,ulocal(#{core}/EXITS,%l))]
+&C_PATH $$path *:@pemit %#=[u(PATH,%l,trim(%0))]
+&C_GO $$go *:@pemit %#=[u(PATH,%l,trim(%0))]
+&C_PLACES $$path:@pemit %#=[u(LIST)]
+&C_ADD $$path/add *:@pemit %#=[ifelse(u(#{core}/OWNS,%#,%l),[set(me,PLACES:[u(#{core}/PUT,v(PLACES),u(#{core}/WORD,%0),u(#{core}/ID,%l))])]This place is now called [lcstr(u(#{core}/WORD,%0))].[ifelse(hasflag(%l,NAVIGABLE),,%rThe path can only pass here if you type: @set here=NAVIGABLE)],This room is not yours.)]
+&C_REMOVE $$path/remove *:@pemit %#=[setq(0,u(#{core}/FROM_ID,u(#{core}/GET,v(PLACES),u(#{core}/WORD,%0))))][ifelse(and(t(%q0),u(#{core}/OWNS,%#,%q0)),[set(me,PLACES:[u(#{core}/PUT,v(PLACES),u(#{core}/WORD,%0),)])]Removed.,You have no place by that name.)]
 # The exits of the ten directions: north, north-east... up, down
 &DIRECTIONS north n|northeast ne|east e|southeast se|south s|southwest sw|west w|northwest nw|up u|down d
 &ALIASES [edit(edit(lcstr(fullname(%0)),%b,_),;,%b)]
@@ -41,16 +41,16 @@
   [setq(1,u(#{core}/PLAYER,%1))][ifelse(and(t(%q1),u(#{core}/ONLINE,%q1),findable(%#,%q1)),loc(%q1),#-1)])])]
 &PATH
   [setq(0,ulocal(TARGET,%0,%1))][setq(1,ifelse(t(%q0),route(%0,%q0,path),))]
-  [switch(1,not(t(%q0)),I do not know where "%1" is. Type +path for the places that have a name.,strmatch(%q0,%0),You are there.,strmatch(%q1,#-1*),udefault(%0/NO_PATH,I know no path from here to [name(%q0)].,%q0),
+  [switch(1,not(t(%q0)),I do not know where "%1" is. Type $path for the places that have a name.,strmatch(%q0,%0),You are there.,strmatch(%q1,#-1*),udefault(%0/NO_PATH,I know no path from here to [name(%q0)].,%q0),
   To go to [ansi(get(#{core}/COLOR_NAME),name(%q0))]: [iter(%q1,ifelse(eq(inum(0),1),clickable(goto %i0,name(%i0)),name(%i0)),%b,%,%b)].)]
 &LIST
   [setq(0,setunion(iter(v(PLACES),lcstr(before(%i0,^)),|,|),iter(ulocal(ROOMS,%l),name(%i0),%b,|),|))]
-  [ifelse(strlen(%q0),[u(#{core}/HEAD,Places)]%r[iter(%q0,clickable(+path %i0,%i0),|,%,%b)][u(#{core}/FOOT)]%rType: +path <place or player>,No place has a name yet.)]
-&HELP_COMPASS +compass
+  [ifelse(strlen(%q0),[u(#{core}/HEAD,Places)]%r[iter(%q0,clickable($path %i0,%i0),|,%,%b)][u(#{core}/FOOT)]%rType: $path <place or player>,No place has a name yet.)]
+&HELP_COMPASS $compass
   the exits of the room, around a compass
-&HELP_PATH +path <place or player>
+&HELP_PATH $path <place or player>
   the shortest way to a place, exit by exit
-  +path alone lists the places. +go is another name of this command. For a player, it only works if they let you know where they are.
-&HELP_PATH_ADD +path/add <name>
-  give a name to a room that is yours, for +path
-  The path only passes through the rooms that have the flag NAVIGABLE. +path/remove <name> takes the name back.
+  $path alone lists the places. $go is another name of this command. For a player, it only works if they let you know where they are.
+&HELP_PATH_ADD $path/add <name>
+  give a name to a room that is yours, for $path
+  The path only passes through the rooms that have the flag NAVIGABLE. $path/remove <name> takes the name back.

@@ -6,19 +6,19 @@
 @powers long_fingers
 @parent system
 &TITLE Voices and names
-&C_MUTTER $+mutter *=*:@pemit %#=[u(MUTTER,ulocal(TARGETS,before(%0,/)),ulocal(TARGETS,after(%0,/)),%1,%0)]
-&C_SHOUT $+shout *:@pemit %#=[u(SHOUT,%l,%0)]
-&C_NAME $+name:@pemit %#=[ifelse(strlen(ulocal(OWN,%#)),Others hear: [ulocal(OWN,%#)]. Type +name/off to be %N again.,Others hear your own name. See: $help name)]
-&C_NAME_SET $+name *:@pemit %#=[u(SET_NAME,squish(trim(stripansi(%0))))]
-&C_NAME_OFF $+name/off:@pemit %#=[set(me,DT_[u(#{core}/ID,%#)]:)]You are %N again.
-&C_NAME_WHO $+name/who:@pemit %#=[setq(0,trim(squish(iter(ulocal(#{core}/PEOPLE,%l),ifelse(strlen(ulocal(OWN,%i0)),%i0,)))))][ifelse(words(%q0),iter(%q0,[ulocal(OWN,%i0)] is [name(%i0)],%b,%r),Everybody here uses their own name.)]
+&C_MUTTER $$mutter *=*:@pemit %#=[u(MUTTER,ulocal(TARGETS,before(%0,/)),ulocal(TARGETS,after(%0,/)),%1,%0)]
+&C_SHOUT $$shout *:@pemit %#=[u(SHOUT,%l,%0)]
+&C_NAME $$name:@pemit %#=[ifelse(strlen(ulocal(OWN,%#)),Others hear: [ulocal(OWN,%#)]. Type $name/off to be %N again.,Others hear your own name. See: $help name)]
+&C_NAME_SET $$name *:@pemit %#=[u(SET_NAME,squish(trim(stripansi(%0))))]
+&C_NAME_OFF $$name/off:@pemit %#=[set(me,DT_[u(#{core}/ID,%#)]:)]You are %N again.
+&C_NAME_WHO $$name/who:@pemit %#=[setq(0,trim(squish(iter(ulocal(#{core}/PEOPLE,%l),ifelse(strlen(ulocal(OWN,%i0)),%i0,)))))][ifelse(words(%q0),iter(%q0,[ulocal(OWN,%i0)] is [name(%i0)],%b,%r),Everybody here uses their own name.)]
 &OWN [get(me/DT_[u(#{core}/ID,%0)])]
 &PNAME/visual [setq(0,ulocal(OWN,%0))][ifelse(strlen(%q0),%q0,name(%0))]
 # For the parent of the rooms: %0 is the message, %1 its first character. Empty for who uses their own name
 &SPEECH/visual [setq(0,ulocal(OWN,%#))][ifelse(strlen(%q0),speak(&%q0,%1%0),)]
 &SET_NAME
   [setq(1,pmatch(%0))][switch(1,lt(strlen(%0),2),This name is too short.,gt(strlen(%0),50),This name is too long.,and(t(%q1),not(strmatch(%q1,%#))),This is the name of another player.,
-  [set(me,DT_[u(#{core}/ID,%#)]:%0)]Others now hear: %0. Type +name/off to be %N again.)]
+  [set(me,DT_[u(#{core}/ID,%#)]:%0)]Others now hear: %0. Type $name/off to be %N again.)]
 &TARGETS [trim(squish(iter(%0,[setq(9,ulocal(#{core}/PERSON_HERE,%l,%i0))][ifelse(t(%q9),%q9,ifelse(isnum(%i0),ulocal(#{places}/AT,%l,%i0),))])))]
 # The words that the others hear. Those between < and > are never lost
 &PARTS
@@ -35,14 +35,14 @@
 &SHOUT
   [setq(1,ulocal(NEXT,%0))][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),[u(PNAME,%#)] shouts: "%1")]
   [iter(%q1,pemit(ulocal(#{core}/PEOPLE,%i0),You hear a voice shout [ulocal(FROM_WHERE,%i0,%0)]: "%1"),%b,@@)]You shout: "%1"
-&HELP_MUTTER +mutter <player> <player>=<text>
+&HELP_MUTTER $mutter <player> <player>=<text>
   whisper so that the others hear a few words
   In the room, the others hear some of the words: "... thirty ... broke!". Put <between these signs> the words that everybody must hear.
-  A number is a place of +places: everybody there hears you. After a slash, the names are not told to the others: +mutter Corwin/Gerard=There is a new secret knock.
+  A number is a place of $places: everybody there hears you. After a slash, the names are not told to the others: $mutter Corwin/Gerard=There is a new secret knock.
   A text that begins with : or ; is a pose. The others only see that you mutter.
-&HELP_SHOUT +shout <text>
+&HELP_SHOUT $shout <text>
   be heard in the next rooms too
-&HELP_NAME +name <text>
+&HELP_NAME $name <text>
   speak under another name, a title, or a nickname
-  +name Lord Chantris: what you say and pose then begins with this name, in the rooms that use the parent of MudCore and have the flag SPEECHMOD, with +tt, +mutter and +shout. The pages, the channels and +who keep your real name.
-  +name/off: be yourself again. +name/who: who is behind the names of the people here.
+  $name Lord Chantris: what you say and pose then begins with this name, in the rooms that use the parent of MudCore and have the flag SPEECHMOD, with $tt, $mutter and $shout. The pages, the channels and $who keep your real name.
+  $name/off: be yourself again. $name/who: who is behind the names of the people here.

@@ -7,12 +7,12 @@
 @parent system
 &TITLE Doors
 # DL_<door>: 1 if it is locked. DK_<door>: its keys, players or things. Both sides of a door are the same one
-&C_LOCK $+lock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),1)]
-&C_UNLOCK $+unlock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),0)]
-&C_KNOCK $+knock *:@pemit %#=[u(KNOCK,%l,ulocal(EXIT,%l,%0))]
-&C_KEYS $+keys *:@pemit %#=[u(KEYS,ulocal(DOOR,%l,%0))]
-&C_KEY_ADD $+key/add *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),1)]
-&C_KEY_REMOVE $+key/remove *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),0)]
+&C_LOCK $$lock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),1)]
+&C_UNLOCK $$unlock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),0)]
+&C_KNOCK $$knock *:@pemit %#=[u(KNOCK,%l,ulocal(EXIT,%l,%0))]
+&C_KEYS $$keys *:@pemit %#=[u(KEYS,ulocal(DOOR,%l,%0))]
+&C_KEY_ADD $$key/add *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),1)]
+&C_KEY_REMOVE $$key/remove *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),0)]
 &EXIT [first(trim(squish(iter(ulocal(#{core}/EXITS,%0),ifelse(or(t(match(edit(edit(lcstr(fullname(%i0)),%b,_),;,%b),edit(lcstr(%1),%b,_))),strmatch(name(%i0),%1*)),%i0,)))))]
 &IS_DOOR [eq(trunc(u(%0/IS_DOOR)),1)]
 &DOOR [setq(0,ulocal(EXIT,%0,%1))][ifelse(and(t(%q0),ulocal(IS_DOOR,%q0)),%q0,)]
@@ -37,13 +37,13 @@
   [switch(1,not(t(%0)),There is no such door here.,not(u(#{core}/OWNS,%#,%0)),This door is not yours.,not(t(%1)),There is no such player or thing here.,
   [setq(1,ulocal(KEY_LIST,%0))][set(me,DK_[ulocal(ID,%0)]:[iter(ifelse(%2,setunion(%q1,%1),setdiff(%q1,%1)),u(#{core}/ID,%i0))])]
   [name(%1)] [ifelse(%2,now opens,no longer opens)] this door.)]
-&HELP_KNOCK +knock <exit>
+&HELP_KNOCK $knock <exit>
   knock, and be heard on the other side
-&HELP_LOCK +lock <door>
+&HELP_LOCK $lock <door>
   lock a door, if you have its key
-  +unlock <door> unlocks it. Both sides of a door are locked together.
-&HELP_KEYS +keys <door>
+  $unlock <door> unlocks it. Both sides of a door are locked together.
+&HELP_KEYS $keys <door>
   who and what opens a door
-  +key/add <door>=<player or thing>: the owner of the door gives a key. If it is a thing, who carries it can lock and unlock.
-  +key/remove <door>=<player or thing> takes it back.
+  $key/add <door>=<player or thing>: the owner of the door gives a key. If it is a thing, who carries it can lock and unlock.
+  $key/remove <door>=<player or thing> takes it back.
   To make a door, a builder gives the parent of the doors to its two exits: @parent <exit>=#{door_parent}

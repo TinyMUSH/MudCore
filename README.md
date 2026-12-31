@@ -6,20 +6,20 @@ It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. 
 
 | System | Commands |
 |---|---|
-| Help of the game, and of each place | `$help`, `$help here` |
-| People | `+who`, `+where`, `+finger`, `+last` |
-| Places in a room: tables, corners, reserved seats | `+places`, `+join`, `+tt`, `+depart` |
-| Views and details | `+view`, `+detail` |
-| Wardrobe: descriptions in pieces | `+ds` |
-| Voices and names | `+mutter`, `+shout`, `+name` |
-| Ways | `+compass`, `+path`, `+go` |
-| Doors and keys | `+lock`, `+unlock`, `+knock`, `+keys` |
-| Groups of players | `+groups`, `+group`, `+gwho` |
-| Zones, one inside another, with their members and ranks | `+zones`, `+zone`, `+roster`, `+ranks`, `+rank` |
-| Friends, and the usual hours of the game | `+watch`, `+online` |
-| Life of the places | `+ambience` |
-| Comments for the builders | `+comment`, `+comments` |
-| Rooms that exist only while somebody is there | `+room` |
+| Help of the game, of each place, and of the things | `$help`, `$help here`, `$help <thing>` |
+| People | `$who`, `$where`, `$finger`, `$last` |
+| Places in a room: tables, corners, reserved seats | `$places`, `$join`, `$tt`, `$depart` |
+| Views and details | `$view`, `$detail` |
+| Wardrobe: descriptions in pieces | `$ds` |
+| Voices and names | `$mutter`, `$shout`, `$name` |
+| Ways | `$compass`, `$path`, `$go` |
+| Doors and keys | `$lock`, `$unlock`, `$knock`, `$keys` |
+| Groups of players | `$groups`, `$group`, `$gwho` |
+| Zones, one inside another, with their members and ranks | `$zones`, `$zone`, `$roster`, `$ranks`, `$rank` |
+| Friends, and the usual hours of the game | `$watch`, `$online` |
+| Life of the places | `$ambience` |
+| Comments for the builders | `$comment`, `$comments` |
+| Rooms that exist only while somebody is there | `$room` |
 
 There are also parents for the rooms, the exits and the doors, and an arrival hall where new players describe themselves.
 

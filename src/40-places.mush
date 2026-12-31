@@ -8,14 +8,14 @@
 &TITLE Places in a room
 &MAX 20
 # DP_<room>: name^seats|name^seats, a - was removed. DS_<player>: <room> <place>
-&C_LIST $+places:@pemit %#=[u(LIST,%l)]
-&C_PLACE $+place *:@pemit %#=[u(SHOW,%l,ulocal(NUMBER,%l,%0),%0)]
-&C_JOIN $+join *:@pemit %#=[u(JOIN,%l,ulocal(NUMBER,%l,%0),%0)]
-&C_DEPART $+depart:@pemit %#=[u(DEPART,%l,ulocal(SEAT,%#))]
-&C_TT $+tt *:@pemit %#=[u(TALK,%l,ulocal(SEAT,%#),%0)]
-&C_ADD $+place/add *=*:@pemit %#=[u(ADD,%l,trim(%0),%1)]
-&C_ADD_ANY $+place/add *:@switch/now [strmatch(%0,*=*)]=0,{@pemit %#=[u(ADD,%l,trim(%0),0)]}
-&C_REMOVE $+place/remove *:@pemit %#=[u(REMOVE,%l,ulocal(NUMBER,%l,%0),%0)]
+&C_LIST $$places:@pemit %#=[u(LIST,%l)]
+&C_PLACE $$place *:@pemit %#=[u(SHOW,%l,ulocal(NUMBER,%l,%0),%0)]
+&C_JOIN $$join *:@pemit %#=[u(JOIN,%l,ulocal(NUMBER,%l,%0),%0)]
+&C_DEPART $$depart:@pemit %#=[u(DEPART,%l,ulocal(SEAT,%#))]
+&C_TT $$tt *:@pemit %#=[u(TALK,%l,ulocal(SEAT,%#),%0)]
+&C_ADD $$place/add *=*:@pemit %#=[u(ADD,%l,trim(%0),%1)]
+&C_ADD_ANY $$place/add *:@switch/now [strmatch(%0,*=*)]=0,{@pemit %#=[u(ADD,%l,trim(%0),0)]}
+&C_REMOVE $$place/remove *:@pemit %#=[u(REMOVE,%l,ulocal(NUMBER,%l,%0),%0)]
 &KEY_OF DP_[u(#{core}/ID,%0)]
 &ALL [get(me/[u(KEY_OF,%0)])]
 &ONE [setq(9,extract(ulocal(ALL,%0),%1,1,|))][ifelse(strmatch(%q9,-),,%q9)]
@@ -30,13 +30,13 @@
   [ifelse(%q3,%q3,[setq(4,ulocal(#{core}/PERSON_HERE,%0,%1))][ifelse(%q4,ulocal(SEAT,%q4),0)])])]
 &LIST
   [setq(1,ulocal(NUMBERS,%0))][ifelse(words(%q1),[u(#{core}/HEAD,Places here)][iter(%q1,%r[u(ROW,%0,%i0)],%b,@@)][u(#{core}/FOOT)]
-  %r[u(#{core}/KEY,+join <number>)] to sit down%, [u(#{core}/KEY,+tt <text>)] to talk there%, [u(#{core}/KEY,+depart)] to leave.,There is no special place to sit here.)]
+  %r[u(#{core}/KEY,$join <number>)] to sit down%, [u(#{core}/KEY,$tt <text>)] to talk there%, [u(#{core}/KEY,$depart)] to leave.,There is no special place to sit here.)]
 # For the parent of the rooms: a line under the contents, then one for each place where somebody is
 &BRIEF/visual
-  [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [iter(ulocal(NUMBERS,%0),clickable(+join %i0,%[%i0%] [u(SHORT,ulocal(NAME_OF,%0,%i0))]),%b,%,%b)]
+  [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [iter(ulocal(NUMBERS,%0),clickable($join %i0,%[%i0%] [u(SHORT,ulocal(NAME_OF,%0,%i0))]),%b,%,%b)]
   [setq(6,sort(setdiff(iter(ulocal(#{core}/PEOPLE,%0),ulocal(SEAT,%i0)),0),n))][iter(%q6,|At [ulocal(NAME_OF,%0,%i0)]: [u(#{core}/NAMES,ulocal(AT,%0,%i0))],%b,@@)],)]
 &SHORT [ifelse(strmatch(first(%0),the),rest(%0),%0)]
-&ROW [rjust(%1,3)]. [clickable(+join %1,u(#{core}/CELL,ulocal(NAME_OF,%0,%1),30))] [u(FREE,%0,%1)]
+&ROW [rjust(%1,3)]. [clickable($join %1,u(#{core}/CELL,ulocal(NAME_OF,%0,%1),30))] [u(FREE,%0,%1)]
 &FREE
   [setq(5,ulocal(AT,%0,%1))][setq(6,ulocal(SEATS_OF,%0,%1))]
   [ifelse(%q6,ljust([max(0,sub(%q6,words(%q5)))] free,9),space(9))]
@@ -51,31 +51,31 @@
   gte(sub(words(%q5),ulocal(KEEPERS,%0,%1,%q5)),sub(%q6,1)),The seat that is still free there is reserved.,)]
 &SHOW [ifelse(%1,Place %1%, [ulocal(NAME_OF,%0,%1)]: [setq(5,ulocal(AT,%0,%1))][ifelse(words(%q5),u(#{core}/NAMES,%q5),nobody)].,There is no place "%2" here.)]
 &JOIN
-  [setq(1,ulocal(SEAT,%#))][setq(4,ulocal(REFUSED,%0,%1,%#))][switch(1,not(%1),There is no place "%2" here. Type: +places,eq(%1,%q1),You are already there.,
+  [setq(1,ulocal(SEAT,%#))][setq(4,ulocal(REFUSED,%0,%1,%#))][switch(1,not(%1),There is no place "%2" here. Type: $places,eq(%1,%q1),You are already there.,
   t(strlen(%q4)),%q4,
   [set(me,DS_[u(#{core}/ID,%#)]:[u(#{core}/ID,%0)] %1)][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N joins [ulocal(NAME_OF,%0,%1)].)]You join [ulocal(NAME_OF,%0,%1)].)]
 &DEPART
   [ifelse(%1,[set(me,DS_[u(#{core}/ID,%#)]:)][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N leaves [ulocal(NAME_OF,%0,%1)].)]You leave [ulocal(NAME_OF,%0,%1)].,You are not at a place.)]
 &TALK
   [ifelse(%1,[setq(2,At [ulocal(NAME_OF,%0,%1)]%, [speak(&[u(#{voice}/PNAME,%#)],%2)])][pemit(setdiff(ulocal(AT,%0,%1),%#),%q2)]%q2,
-  You are not at a place. Type: +places)]
+  You are not at a place. Type: $places)]
 &ADD
   [switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(strlen(%1)),Which name?,gte(words(ulocal(NUMBERS,%0)),v(MAX)),There are already enough places here.,
   [setq(1,ulocal(ALL,%0))][set(me,[u(KEY_OF,%0)]:%q1[ifelse(strlen(%q1),|,)][left(u(#{core}/CLEAN,%1),50)]^[max(0,trunc(%2))])]Added: %1[ifelse(gt(trunc(%2),0),%, with [trunc(%2)] seats,)].)]
 &REMOVE
   [switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(%1),There is no place "%2" here.,
   [setq(1,ulocal(NAME_OF,%0,%1))][setq(2,ulocal(ALL,%0))][set(me,[u(KEY_OF,%0)]:[ifelse(eq(words(ulocal(NUMBERS,%0)),1),,iter(%q2,ifelse(eq(inum(0),%1),-,%i0),|,|))])]Removed: %q1.)]
-&HELP_PLACES +places
+&HELP_PLACES $places
   the tables and corners of the room, and who sits there
-  +place <number or name> shows one of them.
-  +join <number, name, or player>: sit down there. Those who look at the room see where you are. You keep this place until you take another one, or +depart, even if you go out and come back.
-&HELP_TT +tt <text>
+  $place <number or name> shows one of them.
+  $join <number, name, or player>: sit down there. Those who look at the room see where you are. You keep this place until you take another one, or $depart, even if you go out and come back.
+&HELP_TT $tt <text>
   talk only to those who sit at your place
   The text can begin with : or ; as with a pose. The others in the room hear nothing.
-&HELP_DEPART +depart
+&HELP_DEPART $depart
   stand up and leave your place
-&HELP_PLACE_ADD +place/add <name>=<seats>
+&HELP_PLACE_ADD $place/add <name>=<seats>
   make a place in a room that is yours
   Without the number, there is always room for one more.
-  +place/remove <number>: take it away.
+  $place/remove <number>: take it away.
   To keep one of the seats for somebody: &RESERVED_2 here=#123, with the number of the place, then the players. It can have functions, with %0 for the player who comes, if the owner of the room is the one of MudCore. If not, it also needs: @set here/RESERVED_2=visual

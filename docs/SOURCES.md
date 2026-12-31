@@ -10,7 +10,7 @@
 @powers long_fingers
 @parent system
 &TITLE Find your way
-&C_COMPASS $+compass:@pemit %#=[u(COMPASS,ulocal(#{core}/EXITS,%l))]
+&C_COMPASS $$compass:@pemit %#=[u(COMPASS,ulocal(#{core}/EXITS,%l))]
 &COMPASS/visual
   [setq(0,ulocal(ARM,%0,1))]
   [center(%q0,64)]
@@ -30,5 +30,5 @@
 - **The text of a player is never evaluated.** Use `%0` and `%i0`, not `##` nor `#$`, which put the text in the code before it runs. Store with `set()`.
 - **The data are on the object of the system**, in `D<letter>_<number>_<creation>`: `u(#{core}/ID,<object>)` gives the end of this name. A number is used again after `@destroy`, so the date of creation is needed. The parent of the systems erases once a week the data of what no longer exists.
 - **Do not do again what the server does.** Look in `help commands list` and `help function list` first.
-- A command begins with `+`, and has a page in `$help` and a scene in the tests.
+- A command begins with `$`, and has a page in `$help` and a scene in the tests.
 - The registers `%q0` to `%q9` are shared by the functions called with `u()`. Use `ulocal()` if you need yours after the call.

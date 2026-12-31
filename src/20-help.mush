@@ -8,7 +8,7 @@
 @parent system
 &TITLE Help
 &C_HELP $$help:@pemit %#=[u(INDEX)]
-&C_TOPIC $$help *:@pemit %#=[ifelse(t(match(here room,%0)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,edit(%0,+,)),%0,%l))]
+&C_TOPIC $$help *:@pemit %#=[ifelse(or(strmatch(%0,here),strmatch(%0,room)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,%0),%0,%l))]
 &LINK [clickable($help [lcstr(edit(after(%0,_),_,%b))],[lcstr(edit(after(%0,_),_,%b))])]
 &INDEX
   [u(#{core}/HEAD,The commands of [config(mush_name)])]
@@ -20,9 +20,23 @@
 &IS_COMMON [hasattr(%0,COMMON_PAGES)]
 &COMMON [filter(IS_COMMON,ulocal(#{core}/PARENTS,%0))]
 &ALL [iter(get(#{core}/SYSTEMS),iter(lattr(%i0/HELP_%0),%i1/%i0),%b,%b)]
+# A thing, a person or an exit of the place %0, or something that the player carries, by the name %1: all of it, its first letters, or those of a word
+&NEAR [trim(squish(ulocal(#{core}/CONTENTS,%0) [ulocal(#{core}/EXITS,%0)] [setq(9,lcon(%#))][switch(%q9,#-1*,,%q9)]))]
+&THING
+  [setq(8,ulocal(NEAR,%0))][setq(7,trim(edit(edit(edit(%1,*,),?,),|,)))][setq(6,iter(%q8,edit(name(%i0),|,),%b,|))][setq(5,0)]
+  [ifelse(strlen(%q7),setq(5,match(%q6,%q7,|)),)][ifelse(or(%q5,not(strlen(%q7))),,setq(5,match(%q6,%q7*,|)))][ifelse(or(%q5,not(strlen(%q7))),,setq(5,match(%q6,*%b%q7*,|)))]
+  [ifelse(%q5,extract(%q8,%q5,1),)]
+&HAS_HELP [or(t(strlen(get(%0/HELP))),t(lattr(%0/HELP_*)))]
+# How to use a thing: its attribute HELP, then its pages
+&SHOW_THING
+  [setq(4,get(%0/HELP))][setq(3,lattr(%0/HELP_*))][u(#{core}/HEAD,name(%0))][ifelse(strlen(%q4),iter(%q4,%r[wrap(%i0,78)],|,@@),)]
+  [iter(%q3,[setq(4,get(%0/%i0))][ifelse(strmatch(%q4,*|*),%r[u(ROW,%q4)],)],%b,@@)][u(#{core}/FOOT)]
 &TOPIC
+  [setq(0,trim(squish(u(ALL,%0) [ulocal(LOCAL_PAGES,%2,%0)])))][setq(2,ifelse(words(%q0),,ulocal(THING,%2,%1)))]
+  [ifelse(and(t(%q2),ulocal(HAS_HELP,%q2)),ulocal(SHOW_THING,%q2),u(PAGES,%0,%1,%2,%q2))]
+&PAGES
   [setq(0,trim(squish(u(ALL,%0) [ulocal(LOCAL_PAGES,%2,%0)])))][ifelse(words(%q0),,setq(0,ulocal(LOCAL_PAGES,%2,%0*)))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,%0*)))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,*%0*)))))]
-  [switch(words(%q0),0,There is no page about "%1". Type $help for the list.,
+  [switch(words(%q0),0,[ifelse(t(%3),Nobody has written how to use this: [name(%3)].[ifelse(controls(%#,%3),%b[u(#{core}/KEY,&HELP [name(%3)]=<text>)] writes it%, and [u(#{core}/KEY,@set [name(%3)]/HELP=visual)] lets everybody read it.,)],There is no page about "%1".)] Type $help for the list.,
   1,u(PAGE,get(%q0),after(%q0,/)),
   u(#{core}/HEAD,Several pages)[iter(%q0,%r[u(ROW,get(%i0))],%b,@@)])]
 &PAGE
@@ -43,6 +57,10 @@
   $help here: the commands of the place where you are, when its builder wrote some. $help <name> reads their pages too.
   A builder adds a page to a room or a thing with: &HELP_DOOR here=knock <how>|knock at the door|Any other paragraph. The bars separate the command, its summary, and the paragraphs. If the game cannot read it, add: @set here/HELP_DOOR=visual
   The parent of several rooms can have pages too. With &COMMON_PAGES <parent>=<title>, its pages are in the list of $help, and no longer in $help here.
+&HELP_THINGS $help <thing>
+  how to use a thing, a person or an exit that is here, or that you carry
+  Its builder writes it on the thing, and it is read as it is: &HELP bell=Ring it with: ring bell|One ring is enough. A bar begins a new line. If the game cannot read it, add: @set bell/HELP=visual
+  The children of a parent have its HELP too. After the text come the pages HELP_<NAME> of the thing: see $help help.
 &HELP_MUDCORE $help mudcore
   credits and copyright of these commands
   MudCore was made and maintained by Lydia Leong (Amberyl) from 1995 to 2004: Copyright (C) 1995-2004 by Lydia Leong. A fairly significant portion of it included concepts and code derived from the work of others, and changes made by other people, including: Ken Bartlett (Kynn), John Batzel (Tiercel@PernMUSH), Joshua Bell (Tash@NarniaMUSH), Jean Marie Diaz (Ambar), Carol Gaupp (Brandy@CrystalMUSH), Mark Grundy (Meg@AmberMUSH), Fred Hicks (Iago), Jon Kull (F'jon@PernMUSH), and Jeff Vance (Drake@AmberMUSH). It derived from the globals collections of PernMUSH, AmberMUSH, Pax Magica, and Blood of Amber.

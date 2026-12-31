@@ -8,13 +8,13 @@
 &TITLE Wardrobe
 &MAX 30
 # DU_<player>: its description calls LOOK. DW_<player>: name^text|name^text. DN_<player>: what is worn, in order
-&C_LIST $+ds:@pemit %#=[u(LIST)]
-&C_SAVE $+ds/save *=*:@pemit %#=[u(SAVE,u(#{core}/WORD,%0),%1)]
-&C_WEAR $+ds/wear *:@pemit %#=[u(WEAR,u(WORDS,%0))]
-&C_ADD $+ds/add *:@pemit %#=[u(WEAR,cat(remove(ulocal(WORN),u(#{core}/WORD,%0)),u(#{core}/WORD,%0)))]
-&C_OFF $+ds/off *:@pemit %#=[u(WEAR,remove(ulocal(WORN),u(#{core}/WORD,%0)))]
-&C_SHOW $+ds/show *:@pemit %#=[setq(0,u(#{core}/GET,ulocal(STORE,%#),u(#{core}/WORD,%0)))][ifelse(strlen(%q0),%q0,You have no such piece.)]
-&C_DELETE $+ds/delete *:@pemit %#=[u(DELETE,u(#{core}/WORD,%0))]
+&C_LIST $$ds:@pemit %#=[u(LIST)]
+&C_SAVE $$ds/save *=*:@pemit %#=[u(SAVE,u(#{core}/WORD,%0),%1)]
+&C_WEAR $$ds/wear *:@pemit %#=[u(WEAR,u(WORDS,%0))]
+&C_ADD $$ds/add *:@pemit %#=[u(WEAR,cat(remove(ulocal(WORN),u(#{core}/WORD,%0)),u(#{core}/WORD,%0)))]
+&C_OFF $$ds/off *:@pemit %#=[u(WEAR,remove(ulocal(WORN),u(#{core}/WORD,%0)))]
+&C_SHOW $$ds/show *:@pemit %#=[setq(0,u(#{core}/GET,ulocal(STORE,%#),u(#{core}/WORD,%0)))][ifelse(strlen(%q0),%q0,You have no such piece.)]
+&C_DELETE $$ds/delete *:@pemit %#=[u(DELETE,u(#{core}/WORD,%0))]
 &STORE [get(me/DW_[u(#{core}/ID,%0)])]
 &WORN [get(me/DN_[u(#{core}/ID,%#)])]
 &WORDS [iter(%0,u(#{core}/WORD,%i0),%,,%b)]
@@ -27,21 +27,21 @@
 &USED [hasattr(me,DU_[u(#{core}/ID,%#)])]
 &LIST
   [setq(1,ulocal(STORE,%#))][setq(3,ulocal(WORN))][u(#{core}/HEAD,Your wardrobe)]
-  [ifelse(strlen(%q1),iter(u(#{core}/NAMES_OF,%q1),%r[ifelse(t(match(%q3,%i0)),%b*%b,space(3))][clickable(+ds/wear [lcstr(%i0)],u(#{core}/KEY,ljust(lcstr(%i0),20)))] [left(u(#{core}/GET,%q1,%i0),54)],%b,@@),%r%b%bIt is empty. Type: +ds/save coat=A long blue coat.)]
+  [ifelse(strlen(%q1),iter(u(#{core}/NAMES_OF,%q1),%r[ifelse(t(match(%q3,%i0)),%b*%b,space(3))][clickable($ds/wear [lcstr(%i0)],u(#{core}/KEY,ljust(lcstr(%i0),20)))] [left(u(#{core}/GET,%q1,%i0),54)],%b,@@),%r%b%bIt is empty. Type: $ds/save coat=A long blue coat.)]
   [u(#{core}/FOOT)]%r* is what you wear. [u(REMINDER)]
 &REMINDER [ifelse(u(USED),,If your description does not use the wardrobe yet%, type this line once:%r[u(LINE)])]
 &SAVE
   [setq(1,ulocal(STORE,%#))][switch(1,not(strlen(%0)),Which name?,not(strlen(%1)),Which text?,gt(strlen(%1),2000),This text is too long.,gt(add(strlen(%q1),strlen(%1)),7000),Your wardrobe is full.,
   gte(words(u(#{core}/NAMES_OF,%q1)),v(MAX)),Your wardrobe is full.,
-  [set(me,DW_[u(#{core}/ID,%#)]:[u(#{core}/PUT,%q1,%0,%1)])]Saved: [lcstr(%0)]. To put it on: +ds/wear [lcstr(%0)])]
+  [set(me,DW_[u(#{core}/ID,%#)]:[u(#{core}/PUT,%q1,%0,%1)])]Saved: [lcstr(%0)]. To put it on: $ds/wear [lcstr(%0)])]
 &WEAR
   [setq(1,u(#{core}/NAMES_OF,ulocal(STORE,%#)))][setq(2,trim(squish(iter(%0,ifelse(t(match(%q1,%i0)),%i0,)))))][setq(3,trim(squish(iter(%0,ifelse(t(match(%q1,%i0)),,%i0)))))]
   [ifelse(words(%q3),You do not have: [lcstr(%q3)].,[set(me,DN_[u(#{core}/ID,%#)]:%q2)][ifelse(words(%q2),You wear: [lcstr(itemize(%q2))].,You wear nothing special.)] [u(REMINDER)])]
 &DELETE
   [setq(1,ulocal(STORE,%#))][ifelse(t(match(u(#{core}/NAMES_OF,%q1),%0)),[set(me,DW_[u(#{core}/ID,%#)]:[u(#{core}/PUT,%q1,%0,)])][set(me,DN_[u(#{core}/ID,%#)]:[remove(ulocal(WORN),%0)])]Deleted: [lcstr(%0)].,You have no such piece.)]
-&HELP_WARDROBE +ds
+&HELP_WARDROBE $ds
   descriptions made of pieces that you put on and take off
-  +ds/save <name>=<text>: keep a piece, such as your face, a coat or a uniform.
-  +ds/wear <name>, <name>...: your description becomes these pieces, in this order. +ds/add <name> puts on one more, +ds/off <name> takes one off.
-  +ds/show <name> shows a piece, and +ds/delete <name> throws it away.
+  $ds/save <name>=<text>: keep a piece, such as your face, a coat or a uniform.
+  $ds/wear <name>, <name>...: your description becomes these pieces, in this order. $ds/add <name> puts on one more, $ds/off <name> takes one off.
+  $ds/show <name> shows a piece, and $ds/delete <name> throws it away.
   The first time, the game gives you a line to type, so that your description reads the wardrobe.
