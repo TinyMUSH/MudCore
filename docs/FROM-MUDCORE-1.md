@@ -5,11 +5,11 @@
 | MudCore 1.4 | TinyMUSH 4 |
 |---|---|
 | `+mail` and its commands | the module `mail`: `@mail`, `-<text>` |
-| `+bb...` | the module `bbs`: `@bboard`, `@bbread`... |
+| `+bb...` | the module `bbs`: `@bblist`, `@bbread`, `@bbpost`... |
 | `+chat`, `=`, and the talk of the organizations | the module `comsys`: channels |
 | Guests | `guest_char_num` and the other parameters of the guests |
 | `+scan`, `+pairs`, `+grep`, `+lattr`, `+mvattr`, `+decompile` | `@sweep`, `@edit`, `grep()`, `lattr()`, `@mvattr`, `@decompile` |
-| `+check`, `+size`, `+uptime`, `+margins` | `@warnings`, `objmem()`, `@uptime`, `wrap()` |
+| `+check`, `+size`, `+uptime`, `+margins` | `@warnings`, `objmem()`, `starttime()`, `wrap()` |
 | `+boot`, `+selfboot`, `+savemotd` | `@boot`, `@motd` |
 | Login Monitoring | the flag `WATCHER` |
 | The editor `+ed` | the web client and the editors of the clients |

@@ -125,9 +125,15 @@ def scenes(wizard, port, number):
     ann.see("+help here", "No special command")
     joe.command("@set here/HELP_TAP=visual")
     ann.see("+help here", "open the tap")
+    ann.see("+help tap", "open the tap")
 
     yield "looks"
-    ann.see("look", "People: .*Joe")
+    ann.see("look", r"--=\[ Bar \]=--", "People: .*Joe")
+    joe.command("&LABEL_PEOPLE here=Drinkers:")
+    joe.command("&EXITS_AS here=compass")
+    ann.see("look", "Drinkers: .*Joe", r"W  \*  E")
+    joe.command("&LABEL_PEOPLE here=")
+    joe.command("&EXITS_AS here=")
 
     yield "places"
     joe.see("+places", "no special place")

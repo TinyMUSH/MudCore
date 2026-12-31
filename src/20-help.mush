@@ -8,7 +8,7 @@
 @parent system
 &TITLE Help
 &C_HELP $+help:@pemit %#=[u(INDEX)]
-&C_TOPIC $+help *:@pemit %#=[ifelse(t(match(here room,%0)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,edit(%0,+,)),%0))]
+&C_TOPIC $+help *:@pemit %#=[ifelse(t(match(here room,%0)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,edit(%0,+,)),%0,%l))]
 &LINK [clickable(+help [lcstr(edit(after(%0,_),_,%b))],[lcstr(edit(after(%0,_),_,%b))])]
 &INDEX
   [u(#{core}/HEAD,The commands of [config(mush_name)])]
@@ -17,7 +17,7 @@
   %rThe manual of the server is: help
 &ALL [iter(get(#{core}/SYSTEMS),iter(lattr(%i0/HELP_%0),%i1/%i0),%b,%b)]
 &TOPIC
-  [setq(0,trim(squish(u(ALL,%0))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,%0*)))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,*%0*)))))]
+  [setq(0,trim(squish(u(ALL,%0) [ulocal(LOCAL_PAGES,%2,%0)])))][ifelse(words(%q0),,setq(0,ulocal(LOCAL_PAGES,%2,%0*)))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,%0*)))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,*%0*)))))]
   [switch(words(%q0),0,There is no page about "%1". Type +help for the list.,
   1,u(PAGE,get(%q0),after(%q0,/)),
   u(#{core}/HEAD,Several pages)[iter(%q0,%r[u(ROW,get(%i0))],%b,@@)])]
@@ -28,14 +28,15 @@
 &ROW %b%b[u(#{core}/KEY,ljust(extract(%0,1,1,|),32))] [extract(%0,2,1,|)]
 # The help of a place: of the room, of its parent, and of what is inside
 &HAS_PAGES [t(lattr(%0/HELP_*))]
-&PLACES [setunion(trim(squish(filter(HAS_PAGES,%0 [parent(%0)]))),filter(HAS_PAGES,ulocal(#{core}/CONTENTS,%0)))]
+&PLACES [trim(squish(filter(HAS_PAGES,%0 [setdiff(lparent(%0),%0)]) [filter(HAS_PAGES,ulocal(#{core}/CONTENTS,%0))]))]
+&LOCAL_PAGES [trim(squish(iter(ulocal(PLACES,%0),iter(lattr(%i0/HELP_%1),%i1/%i0))))]
 &LOCAL
   [setq(0,ulocal(PLACES,%0))][u(#{core}/HEAD,name(%0))]
   [ifelse(words(%q0),iter(%q0,%r[u(#{core}/DIM,name(%i0))][iter(lattr(%i0/HELP_*),%r[u(ROW,get(%i1/%i0))],%b,@@)],%b,@@),%r%b%bNo special command here.)]
 &HELP_HELP +help <name>
   read a page about the commands of this game
   +help alone gives the list. The first letters of a name are enough.
-  +help here: the commands of the place where you are, when its builder wrote some.
+  +help here: the commands of the place where you are, when its builder wrote some. +help <name> reads their pages too.
   A builder adds a page to a room or a thing with: &HELP_DOOR here=knock <how>|knock at the door|Any other paragraph. The bars separate the command, its summary, and the paragraphs. If the game cannot read it, add: @set here/HELP_DOOR=visual
 &HELP_MUDCORE +help mudcore
   credits and copyright of these commands
