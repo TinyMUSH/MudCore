@@ -48,10 +48,10 @@
 &BELOW [iter(ulocal(BELOW_IDS,u(ID,%0)),#[before(%i0,_)])]
 # The zone of a place. A room that MudCore cannot examine tells it with its parent. In a thing, look outside
 &ZONE_OF/visual [ifelse(t(%0),[setq(7,zone(%0))][ifelse(t(%q7),,setq(7,u(%0/ROOM_ZONE)))][ifelse(ulocal(IS_ZONE,%q7),%q7,ifelse(or(hastype(%0,ROOM),gt(%1,5)),,ulocal(ZONE_OF,loc(%0),add(%1,1))))],)]
-# A zone by its number, its name, or its first letters. "here", or nothing, is the zone of the place %1
+# A zone by its number, its name, or the first letters of one of its words. "here", or nothing, is the zone of the place %1
 &FIND/visual
   [setq(7,edit(edit(trim(%0),*,),?,))][switch(1,or(not(strlen(%q7)),strmatch(%q7,here)),ulocal(ZONE_OF,%1),strmatch(%q7,#*),ifelse(ulocal(IS_ZONE,%q7),%q7,),
-  [setq(5,iter(v(ZONES),name(#[before(%i0,_)]),%b,|))][setq(4,match(%q5,%q7,|))][ifelse(%q4,,setq(4,match(%q5,%q7*,|)))][ifelse(%q4,u(#{core}/FROM_ID,extract(v(ZONES),%q4,1)),)])]
+  [setq(5,iter(v(ZONES),name(#[before(%i0,_)]),%b,|))][setq(4,match(%q5,%q7,|))][ifelse(%q4,,setq(4,match(%q5,%q7*,|)))][ifelse(%q4,,setq(4,match(%q5,*%b%q7*,|)))][ifelse(%q4,u(#{core}/FROM_ID,extract(v(ZONES),%q4,1)),)])]
 # ---- The ranks. SCALE is the zone whose ranks are used: this one, or the nearest above that has its own
 &SCALE [ifelse(hasattr(me,DN_[u(ID,%0)]),%0,[setq(9,ulocal(PARENT_OF,%0))][ifelse(and(t(%q9),lt(%1,10)),ulocal(SCALE,%q9,add(%1,1)),)])]
 &RANKS/visual [setq(9,ulocal(SCALE,%0))][ifelse(strlen(%q9),get(me/DN_[u(ID,%q9)]),)]
@@ -105,7 +105,7 @@
 &LINE %r[u(#{core}/KEY,ljust(%b%b%0:,14))][wrap(%1,62,left,,,14)]
 &SHOW
   [ifelse(t(%0),[setq(3,ulocal(EVERYBODY,%0))][setq(4,ulocal(CHILDREN,%0))][setq(5,ulocal(LEADERS,%0))][setq(6,ulocal(TITLE_OF,%#,%0))]
-  [u(#{core}/HEAD,name(%0))][ifelse(t(ulocal(PARENT_OF,%0)),u(LINE,Inside,itemize(iter(rest(ulocal(ABOVE,%0)),name(%i0),%b,|),|,,%,)),)]
+  [u(#{core}/HEAD,name(%0))][ifelse(t(ulocal(PARENT_OF,%0)),u(LINE,Inside,iter(rest(ulocal(ABOVE,%0)),name(%i0),%b,%,%b)),)]
   [u(LINE,Led by,ifelse(words(%q5),u(#{core}/NAMES,%q5),nobody))]
   [u(LINE,Members,[words(%q3)]%, [words(squish(iter(lwho(),ifelse(match(%q3,u(ID,%i0)),%i0,))))] connected)][ifelse(words(%q4),u(LINE,Zones,itemize(iter(%q4,name(%i0),%b,|),|)),)]
   [u(LINE,You are,ifelse(strlen(%q6),%q6,not a member))][u(#{core}/FOOT)]%r[u(#{core}/KEY,+roster [name(%0)])] shows its members.,u(NONE,%1))]
@@ -178,7 +178,7 @@
   [u(STORE,%0,%2,%q4)][u(TELL,%2,%N gives you a rank in [name(%0)]: [ulocal(NAME_OF_RANK,%0,%q4)].)][name(%2)] in [name(%0)]: [ulocal(NAME_OF_RANK,%0,%q4)].)]
 &HELP_ZONES +zones
   the zones of the game, one inside another
-  +zone shows the zone where you are, and +zone <zone> another one. The first letters of its name are enough.
+  +zone shows the zone where you are, and +zone <zone> another one. The first letters of its name, or of one of its words, are enough.
 &HELP_ROSTER +roster <zone>
   the members of a zone, and their ranks
   Without a name, it is the zone where you are. The members of the zones inside are shown after its own, without their ranks.
