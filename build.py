@@ -304,13 +304,19 @@ class Game:
         return " ".join(self.command(f"think <<[{text}]>>")).partition("<<")[2].rpartition(">>")[0]
 
 
+def find(game, key):
+    """The objects that are this one of MudCore. Their children have its attributes too, but not of their own."""
+    text = game.value(f"search(eval=\\[and\\(hasattr\\(##,{KEY}\\),strmatch\\(get\\(##/{KEY}\\),{key}\\)\\)\\])")
+    return [word for word in text.split() if re.fullmatch(r"#\d+", word)]
+
+
 def install(game, objects, say=print):
     """Create or update the objects. Returns the commands that only a wizard can type."""
     objects = {key: thing for key, thing in objects.items() if thing.fields.get("only") != "new"}
     numbers, wizard = {}, {}
 
     for key in objects:
-        found = [word for word in game.value(f"search(eval=\\[strmatch\\(get\\(##/{KEY}\\),{key}\\)\\])").split() if word.startswith("#")]
+        found = find(game, key)
 
         if len(found) > 1:
             sys.exit(f"Several objects are the {key} of MudCore: {' '.join(found)}. Destroy those that are too many.")

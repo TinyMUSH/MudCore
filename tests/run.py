@@ -429,10 +429,14 @@ def main():
                 if bool(todo) != (turn == 0):
                     raise Failure(f"installation {turn + 1}: the wizard has to type {todo}")
 
+                # Its children have the attributes of a parent, and are not this parent
+                parent = build.find(builder, "room_parent")
+                builder.command(f"@parent [create(Child,10,r)]={parent[0]}")
+
                 for command in todo:
                     wizard.command(command)
 
-            found = {key: wizard.value(f"first(search(eval=\\[strmatch\\(get\\(##/{build.KEY}\\),{key}\\)\\]))") for key in objects}
+            found = {key: " ".join(build.find(wizard, key)) for key in objects}
             failed += play(wizard, args.port + 20, found.get, "installed")
         except Failure as error:
             print(f"FAIL {error}")
