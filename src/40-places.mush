@@ -33,16 +33,26 @@
   %r[u(#{core}/KEY,+join <number>)] to sit down%, [u(#{core}/KEY,+tt <text>)] to talk there%, [u(#{core}/KEY,+depart)] to leave.,There is no special place to sit here.)]
 # For the parent of the rooms: a line under the contents, then one for each place where somebody is
 &BRIEF/visual
-  [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [clickable(+places,%q1)]
+  [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [iter(ulocal(NUMBERS,%0),clickable(+join %i0,%[%i0%] [u(SHORT,ulocal(NAME_OF,%0,%i0))]),%b,%,%b)]
   [setq(6,sort(setdiff(iter(ulocal(#{core}/PEOPLE,%0),ulocal(SEAT,%i0)),0),n))][iter(%q6,|At [ulocal(NAME_OF,%0,%i0)]: [u(#{core}/NAMES,ulocal(AT,%0,%i0))],%b,@@)],)]
+&SHORT [ifelse(strmatch(first(%0),the),rest(%0),%0)]
 &ROW [rjust(%1,3)]. [clickable(+join %1,u(#{core}/CELL,ulocal(NAME_OF,%0,%1),30))] [u(FREE,%0,%1)]
 &FREE
   [setq(5,ulocal(AT,%0,%1))][setq(6,ulocal(SEATS_OF,%0,%1))]
-  [ifelse(%q6,ljust([max(0,sub(%q6,words(%q5)))] free,9),space(9))][u(#{core}/NAMES,%q5)]
+  [ifelse(%q6,ljust([max(0,sub(%q6,words(%q5)))] free,9),space(9))]
+  [ifelse(and(%q6,strlen(get(%0/RESERVED_%1)),not(ulocal(KEEPERS,%0,%1,%q5))),%(1 reserved%)%b,)][u(#{core}/NAMES,%q5)]
+# One seat of a place can wait for somebody: RESERVED_<number> on the room
+&FOR [t(match(ifelse(strmatch(owner(%0),owner(me)),u(%0/RESERVED_%1,%2),get(%0/RESERVED_%1)),%2))]
+&KEEPERS [ladd(iter(%2,ulocal(FOR,%0,%1,%i0)))]
+# Empty when %2 can sit down
+&REFUSED
+  [setq(5,ulocal(AT,%0,%1))][setq(6,ulocal(SEATS_OF,%0,%1))]
+  [switch(1,not(%q6),,gte(words(%q5),%q6),There is no free seat there.,not(strlen(get(%0/RESERVED_%1))),,ulocal(FOR,%0,%1,%2),,
+  gte(sub(words(%q5),ulocal(KEEPERS,%0,%1,%q5)),sub(%q6,1)),The seat that is still free there is reserved.,)]
 &SHOW [ifelse(%1,Place %1%, [ulocal(NAME_OF,%0,%1)]: [setq(5,ulocal(AT,%0,%1))][ifelse(words(%q5),u(#{core}/NAMES,%q5),nobody)].,There is no place "%2" here.)]
 &JOIN
-  [setq(1,ulocal(SEAT,%#))][switch(1,not(%1),There is no place "%2" here. Type: +places,eq(%1,%q1),You are already there.,
-  and(ulocal(SEATS_OF,%0,%1),gte(words(ulocal(AT,%0,%1)),ulocal(SEATS_OF,%0,%1))),There is no free seat there.,
+  [setq(1,ulocal(SEAT,%#))][setq(4,ulocal(REFUSED,%0,%1,%#))][switch(1,not(%1),There is no place "%2" here. Type: +places,eq(%1,%q1),You are already there.,
+  t(strlen(%q4)),%q4,
   [set(me,DS_[u(#{core}/ID,%#)]:[u(#{core}/ID,%0)] %1)][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N joins [ulocal(NAME_OF,%0,%1)].)]You join [ulocal(NAME_OF,%0,%1)].)]
 &DEPART
   [ifelse(%1,[set(me,DS_[u(#{core}/ID,%#)]:)][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N leaves [ulocal(NAME_OF,%0,%1)].)]You leave [ulocal(NAME_OF,%0,%1)].,You are not at a place.)]
@@ -68,3 +78,4 @@
   make a place in a room that is yours
   Without the number, there is always room for one more.
   +place/remove <number>: take it away.
+  To keep one of the seats for somebody: &RESERVED_2 here=#123, with the number of the place, then the players. It can have functions, with %0 for the player who comes, if the owner of the room is the one of MudCore. If not, it also needs: @set here/RESERVED_2=visual
