@@ -23,7 +23,7 @@
   %r[u(#{core}/TIP,To see what the place where you are has,$help here)]
   %r[u(#{core}/TIP,To use something that you see,$help <thing>)]
   %r[u(#{core}/TIP,To read about look%, say%, and all those of the server,help)])]
-&LINE %r%b%b[u(#{core}/KEY,ljust(left(%1,23),24))][wrap(iter(lattr(%0/HELP_*),u(LINK,%i0,%0),%b,%,%b),52,left,,,26)]
+&LINE %r%b%b[u(#{core}/KEY,ljust(left(%1,23),24))][wrap(iter(ulocal(PAGES_OF,%0,HELP_*),u(LINK,%i0,%0),%b,%,%b),52,left,,,26)]
 # A parent of rooms can have commands that are the same everywhere: with COMMON_PAGES, their title, they go to the index
 &IS_COMMON [hasattr(%0,COMMON_PAGES)]
 &COMMON [filter(IS_COMMON,ulocal(#{core}/PARENTS,%0))]
@@ -39,11 +39,11 @@
   [setq(8,ulocal(NEAR,%0))][setq(7,trim(edit(edit(edit(%1,*,),?,),|,)))][setq(6,iter(%q8,edit(name(%i0),|,),%b,|))][setq(5,0)]
   [ifelse(strlen(%q7),setq(5,match(%q6,%q7,|)),)][ifelse(or(%q5,not(strlen(%q7))),,setq(5,match(%q6,%q7*,|)))][ifelse(or(%q5,not(strlen(%q7))),,setq(5,match(%q6,*%b%q7*,|)))]
   [ifelse(%q5,extract(%q8,%q5,1),)]
-&HAS_HELP [or(t(strlen(get(%0/HELP))),t(lattr(%0/HELP_*)))]
+&HAS_HELP [or(t(strlen(get(%0/HELP))),u(HAS_PAGES,%0))]
 # How to use a thing: its attribute HELP, then its pages
 &SHOW_THING
-  [setq(4,get(%0/HELP))][setq(3,lattr(%0/HELP_*))][u(#{core}/SCREEN,name(%0),[ifelse(strlen(%q4),iter(%q4,%r[wrap(%i0,78)],|,@@),)]
-  [iter(%q3,[setq(4,get(%0/%i0))][ifelse(strmatch(%q4,*|*),%r[u(ROW,%q4)],)],%b,@@)])]
+  [setq(4,get(%0/HELP))][setq(3,ulocal(PAGES_OF,%0,HELP_*))][u(#{core}/SCREEN,name(%0),[ifelse(strlen(%q4),iter(%q4,%r[wrap(%i0,78)],|,@@),)]
+  [iter(%q3,%r[u(ROW,get(%0/%i0))],%b,@@)])]
 &TOPIC
   [setq(0,ulocal(FOUND,%0,%1,%2))][setq(2,ifelse(words(%q0),,ulocal(THING,%2,%1)))]
   [ifelse(and(t(%q2),ulocal(HAS_HELP,%q2)),ulocal(SHOW_THING,%q2),u(PAGES,%0,%1,%2,%q2))]
@@ -59,12 +59,14 @@
   [ifelse(gt(words(%0,|),2),%r[iter(extract(%0,3,99,|),%r[wrap(edit(%i0,¦,|),78)],|,@@)],)])]
 &ROW %b%b[u(#{core}/KEY,ljust(extract(%0,1,1,|),30))] [extract(%0,2,1,|)]
 # The help of a place: of the room, of its parent, and of what is inside
-&HAS_PAGES [t(lattr(%0/HELP_*))]
+# A page has a bar. Without one, an attribute HELP_ is something else, and must not be shown
+&PAGES_OF [trim(squish(iter(lattr(%0/%1),ifelse(strmatch(get(%0/%i0),*|*),%i0,))))]
+&HAS_PAGES [t(ulocal(PAGES_OF,%0,HELP_*))]
 &PLACES [trim(squish(filter(HAS_PAGES,%0 [ulocal(#{core}/PARENTS,%0)]) [filter(HAS_PAGES,ulocal(#{core}/CONTENTS,%0))]))]
-&LOCAL_PAGES [trim(squish(iter(ulocal(PLACES,%0),iter(lattr(%i0/HELP_%1),%i1/%i0))))]
+&LOCAL_PAGES [trim(squish(iter(ulocal(PLACES,%0),iter(ulocal(PAGES_OF,%i0,HELP_%1),%i1/%i0))))]
 &LOCAL
   [setq(0,setdiff(ulocal(PLACES,%0),ulocal(COMMON,%0)))][u(#{core}/SCREEN,Commands here: [name(%0)],
-  iter(%q0,[ifelse(strmatch(%i0,%0),,%r[u(#{core}/DIM,name(%i0))])][iter(lattr(%i0/HELP_*),%r[u(ROW,get(%i1/%i0))],%b,@@)],%b,@@),This place has no command of its own.,u(#{core}/TIP,To see all the others,$help))]
+  iter(%q0,[ifelse(strmatch(%i0,%0),,%r[u(#{core}/DIM,name(%i0))])][iter(ulocal(PAGES_OF,%i0,HELP_*),%r[u(ROW,get(%i1/%i0))],%b,@@)],%b,@@),This place has no command of its own.,u(#{core}/TIP,To see all the others,$help))]
 &HELP_HELP $help <name>
   read a page about the commands of this game
   $help alone gives the list. The first letters of a name are enough, and a command works too: $help $who.

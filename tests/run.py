@@ -118,6 +118,14 @@ def scenes(wizard, port, number):
         if label:
             joe.see(f"$help {label}", "Help: " + re.escape(label) + r" \]=")
 
+    # The server stops at 2500 functions in one command, and a game adds its own pages
+    cost = wizard.value(f"setq(0,u({code}/INDEX))][fcount()")
+
+    if not cost.isdecimal() or int(cost) > 1800:
+        raise Failure(f"too many functions for the list of $help: {cost}")
+
+    print(f"    functions used by $help: {cost}")
+
     yield "people"
     joe.see("$who", "Joe", "Ann", r"\d players connected")
     joe.see("$who a", "Ann", no=[r"\nJoe"])
@@ -172,6 +180,21 @@ def scenes(wizard, port, number):
     joe.command("@set Old Bell/HELP_RING=visual")
     joe.see("$help bell", "Once is enough", "ring bell +make a loud sound")
     joe.see("$help ring", "make a loud sound")
+    # An attribute without a bar is not a page, whatever its name
+    joe.command("&HELP_TXT Old Bell=I can report on many things.")
+    joe.command("@set Old Bell/HELP_TXT=visual")
+    joe.command("@create Old Lamp")
+    joe.command("&HELP_TXT Old Lamp=I give light.")
+    joe.command("@set Old Lamp/HELP_TXT=visual")
+    joe.command("drop Old Lamp")
+    ann.command("@@")
+    ann.see("$help here", "ring bell +make a loud sound", no=["I can report", "I give light", "Old Lamp"])
+    ann.see("$help bell", "ring bell +make a loud sound", no=["I can report"])
+    ann.see("$help txt", "no page about", no=["I can report"])
+    ann.see("$help lamp", "Nobody has written how to use this: Old Lamp")
+    wizard.command(f"&HELP_TXT {common}=No page either")
+    ann.see("$help", r"In every bar +song *\n")
+    joe.command("@destroy/instant Old Lamp")
     ann.see("$help who", r"Help: \$who")
     joe.command("@destroy/instant Old Bell")
 
