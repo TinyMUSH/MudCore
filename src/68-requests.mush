@@ -1,0 +1,90 @@
+# To ask the staff for something, and to follow the answer
+
+@object requests "Requests"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE To ask the staff
+&MAX 30
+&MAX_EACH 5
+# Days during which the author can read a closed request
+&KEPT 14
+&EVERY 23 5 * * *
+# COUNTER: the last number. R_<number>: an open request, RC_<number>: a closed one, both <author>^<time>^<text>. A_<number>: the answers, <player>^<time>^<text>|...
+# H_<number>: who takes care of it. U_<number>: the author has not read the last answer. Z_<number>: when it was closed
+&COUNTER
+&C_ASK $$request *:@pemit %#=[u(ASK,squish(trim(stripansi(%0))))]
+&C_LIST $$requests:@pemit %#=[ifelse(ulocal(IS_HELPER,%#),u(LIST_ALL),u(LIST_MINE))]
+&C_MINE $$requests/mine:@pemit %#=[u(LIST_MINE)]
+&C_SHOW $$requests *:@pemit %#=[u(SHOW,%0)]
+&C_ANSWER $$request/answer *=*:@pemit %#=[u(ANSWER,%0,squish(trim(stripansi(%1))))]
+&C_TAKE $$request/take *:@pemit %#=[u(TAKE,%0)]
+&C_CLOSE $$request/close *:@pemit %#=[u(CLOSE,%0)]
+# Those of the list $staff, and the wizards, read all the requests
+&IS_HELPER [or(ulocal(#{zones}/IS_STAFF,%0),t(ulocal(#{staff}/IN_TEAM,%0)))]
+&HELPERS [filter(#{staff}/HELPS,ulocal(#{staff}/MEMBERS))]
+&WHERE [ifelse(isnum(%0),switch(1,hasattr(me,R_%0),R_%0,hasattr(me,RC_%0),RC_%0,),)]
+&AUTHOR [u(#{core}/FROM_ID,before(get(me/%0),^))]
+&TIME [before(after(get(me/%0),^),^)]
+&TEXT [after(after(get(me/%0),^),^)]
+&CAN_READ [or(strmatch(before(get(me/%0),^),u(#{core}/ID,%#)),ulocal(IS_HELPER,%#))]
+# The attribute of the request %0, for who can read it. The others do not learn that it exists
+&FIND [setq(8,ulocal(WHERE,%0))][ifelse(strlen(%q8),ifelse(ulocal(CAN_READ,%q8),%q8,),)]
+&NONE [u(#{core}/NO_SUCH,request,%0,$requests)]
+&LABEL [u(#{core}/DIM,Request %0:)]
+&TELL [pemit(filter(#{core}/ONLINE,setdiff(%0,%#)),%1)]
+&ASK
+  [setq(1,ulocal(HELPERS))][switch(1,not(strlen(%0)),What do you need?,gt(strlen(%0),1500),This text is too long: 1500 characters at most.,gte(words(wildgrep(me,R_*,[u(#{core}/ID,%#)]^*)),v(MAX_EACH)),You have [v(MAX_EACH)] open requests already. [u(#{core}/TIP,To see them,$requests)],gte(words(lattr(me/R_*)),v(MAX)),The staff has too many requests: try again later.,
+  [setq(2,add(v(COUNTER),1))][set(me,COUNTER:%q2)][set(me,R_%q2:[u(#{core}/ID,%#)]^[secs()]^%0)][u(TELL,%q1,[u(LABEL,%q2)] %N asks for something. [u(#{core}/TIP,To read it,$requests %q2)])]
+  Request sent: %q2. [ifelse(words(%q1),,Nobody of the staff is on duty now: they will read it later.%b)][u(#{core}/TIP,To follow it,$requests %q2)])]
+# ---- The lists
+&HOLDER [u(#{core}/FROM_ID,get(me/H_%0))]
+&STATE [setq(9,get(me/H_%1))][ifelse(strmatch(%0,RC_*),closed,ifelse(strlen(%q9),u(#{notes}/AUTHOR,%q9),new))]
+# A line of the lists. It reads the request once: a command has 2500 functions at most
+&ROW
+  [setq(3,after(%0,_))][setq(5,get(me/%0))]%r[ifelse(hasattr(me,U_%q3),ifelse(ulocal(IS_MINE,%0),*,%b),%b)][clickable($requests %q3,rjust(%q3,4))]. [ljust(left(u(#{notes}/AUTHOR,before(%q5,^)),16),16)] [rjust(u(#{core}/DUR,sub(secs(),before(after(%q5,^),^))),7)]%b%b[ljust(left(ulocal(STATE,%0,%q3),14),14)] [left(after(after(%q5,^),^),28)]
+&BY_NUMBER [iter(sort(iter(%0,[after(%i0,_)]:%i0),n),after(%i0,:))]
+&SCREEN_OF
+  [u(#{core}/SCREEN,%0,ifelse(words(%1),[u(#{core}/COLUMNS,%b%b%b%b%b[ljust(From,17)][rjust(Age,7)]%b%b[ljust(In charge,15)]Request)][iter(ulocal(BY_NUMBER,%1),ulocal(ROW,%i0),%b,@@)],),%2,%3)]
+&LIST_ALL [u(SCREEN_OF,The open requests,lattr(me/R_*),There is no open request.,u(#{core}/TIP,To read one,$requests <number>)%r[u(#{core}/TIP,To see only yours%, with the closed ones,$requests/mine)])]
+&LIST_MINE [u(SCREEN_OF,Your requests,trim(squish(wildgrep(me,R_*,[u(#{core}/ID,%#)]^*) [wildgrep(me,RC_*,[u(#{core}/ID,%#)]^*)])),You have asked for nothing.,* is an answer that you have not read. [u(#{core}/TIP,To read one,$requests <number>)]%r[u(#{core}/TIP,To ask for something,$request <text>)])]
+# ---- One request
+&WORDS %r%b%b[u(#{core}/KEY,%0)]%, [u(#{core}/DATE,%1)]:%r%b%b%b%b[wrap(%2,72,left,,,4)]
+&SHOW
+  [setq(1,ulocal(FIND,%0))][ifelse(strlen(%q1),[setq(2,get(me/%q1))][setq(3,strmatch(before(%q2,^),u(#{core}/ID,%#)))][ifelse(%q3,set(me,U_%0:),)]
+  [u(#{core}/SCREEN,Request %0: [ulocal(STATE,%q1,%0)][ifelse(and(strmatch(%q1,R_*),hasattr(me,H_%0)),%bis in charge,)],[u(WORDS,u(#{notes}/AUTHOR,before(%q2,^)),ulocal(TIME,%q1),ulocal(TEXT,%q1))][iter(get(me/A_%0),u(WORDS,u(#{notes}/AUTHOR,before(%i0,^)),before(after(%i0,^),^),after(after(%i0,^),^)),|,@@)],,
+  ifelse(strmatch(%q1,RC_*),This request is closed.,[u(#{core}/TIP,To answer,$request/answer %0=<text>)]%r[u(#{core}/TIP,To close it,$request/close %0)]))],u(NONE,%0))]
+&OPEN [setq(9,ulocal(FIND,%0))][ifelse(strmatch(%q9,R_*),%q9,)]
+# Who must hear about it: the author, and who takes care of it, or all those on duty as long as nobody does
+&OTHERS [setunion(ulocal(AUTHOR,%1),ifelse(t(ulocal(HOLDER,%0)),ulocal(HOLDER,%0),ulocal(HELPERS)))]
+&NOT_OPEN [ifelse(strlen(ulocal(FIND,%0)),This request is closed.,u(NONE,%0))]
+&IS_MINE [strmatch(ulocal(AUTHOR,%0),%#)]
+&MARK_NEW [ifelse(ulocal(IS_MINE,%1),,set(me,U_%0:1))]
+&TAKE_IT [ifelse(or(ulocal(IS_MINE,%1),t(ulocal(HOLDER,%0))),,set(me,H_%0:[u(#{core}/ID,%#)]))]
+&ANSWER
+  [setq(1,ulocal(OPEN,%0))][setq(2,get(me/A_%0))][switch(1,not(strlen(%q1)),u(NOT_OPEN,%0),not(strlen(%1)),What do you answer?,gt(strlen(%1),1000),This text is too long: 1000 characters at most.,gt(add(strlen(%q2),strlen(%1)),6500),This request is too long: close it%, and begin another one.,
+  [u(TAKE_IT,%0,%q1)][set(me,A_%0:%q2[ifelse(strlen(%q2),|,)][u(#{core}/ID,%#)]^[secs()]^[edit(%1,|,/)])][u(MARK_NEW,%0,%q1)][u(TELL,ulocal(OTHERS,%0,%q1),[u(LABEL,%0)] %N answers. [u(#{core}/TIP,To read it,$requests %0)])]Answer sent: request %0.)]
+&TAKE
+  [setq(1,ulocal(OPEN,%0))][switch(1,not(ulocal(IS_HELPER,%#)),u(#{core}/NOT_STAFF),not(strlen(%q1)),u(NOT_OPEN,%0),
+  [set(me,H_%0:[u(#{core}/ID,%#)])][u(TELL,ulocal(AUTHOR,%q1),[u(LABEL,%0)] %N takes care of it.)]Request taken: %0.)]
+&CLOSE
+  [setq(1,ulocal(OPEN,%0))][switch(1,not(strlen(%q1)),u(NOT_OPEN,%0),[setq(3,ulocal(OTHERS,%0,%q1))][u(MARK_NEW,%0,%q1)][set(me,RC_%0:[get(me/%q1)])][set(me,Z_%0:[secs()])][set(me,%q1:)][u(TELL,%q3,[u(LABEL,%0)] %N closes it. [u(#{core}/TIP,To read it,$requests %0)])]Request closed: %0.)]
+# ---- At the connection: the answers for the player, and the open requests for the staff
+&UNREAD [trim(squish(iter(lattr(me/U_*),ifelse(ulocal(IS_MINE,ulocal(WHERE,after(%i0,_))),after(%i0,_),))))]
+&NEWS
+  [setq(1,ulocal(UNREAD))][setq(2,ifelse(ulocal(IS_HELPER,%#),words(lattr(me/R_*)),0))]
+  [ifelse(words(%q1),[u(#{core}/DIM,Your requests:)] there is something new. [u(#{core}/TIP,To read it,$requests [first(%q1)])],)][ifelse(%q2,[ifelse(words(%q1),%r,)][u(#{core}/DIM,Open requests: %q2.)] [u(#{core}/TIP,To see them,$requests)],)]
+&ACONNECT @switch/now [and(hastype(%#,PLAYER),u(#{core}/ONLINE,%#),lt(conn(%#),5),strlen(setr(0,ulocal(NEWS))))]=1,{@pemit %#=%q0}
+# Once a day, the closed requests that are too old go
+&IS_OLD [gt(sub(secs(),get(me/Z_[after(%0,_)])),mul(v(KEPT),86400))]
+&FORGET [setq(9,after(%0,_))][iter(%0 A_%q9 H_%q9 U_%q9 Z_%q9,set(me,%i0:),%b,@@)]
+&TICK think [iter(filter(IS_OLD,lattr(me/RC_*)),ulocal(FORGET,%i0),%b,@@)]
+&HELP_REQUEST $request <text>
+  ask the staff for something
+  A name to change, a place to build, a problem with somebody: only you and the staff can read it. Somebody answers now or later.
+  $request/answer <number>=<text> adds something, $request/close <number> ends it.
+&HELP_REQUESTS $requests
+  your requests, and what the staff answered
+  $requests <number> shows one of them, with its answers. You are told when there is something new, also when you come back to the game. A closed request can be read for two weeks.
+  For the staff: $requests lists all those that are open, and $requests/mine yours. $request/take <number> tells the others that you take care of it, and your first answer does it too.

@@ -1,0 +1,79 @@
+# What will happen, and who comes
+
+@object calendar "Calendar"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE The calendar
+&MAX 40
+&MAX_EACH 5
+# Seconds: when to warn before the beginning, and when an event is over
+&BEFORE 900
+&OVER 14400
+&EVERY * * * * *
+# COUNTER: the last number. E_<number>: <author>^<time>^<title>^<text>. W_<number>: who comes. N_<number>: what they were told. DZ_<player>: a time zone
+&COUNTER
+&C_LIST $$calendar:@pemit %#=[u(LIST)]
+&C_SHOW $$calendar *:@pemit %#=[u(SHOW,%0)]
+&C_ADD $$calendar/add *=*:@pemit %#=[u(ADD,squish(trim(%0)),squish(trim(stripansi(before(%1,/)))),squish(trim(stripansi(after(%1,/)))))]
+&C_JOIN $$calendar/join *:@pemit %#=[u(COME,%0,1)]
+&C_LEAVE $$calendar/leave *:@pemit %#=[u(COME,%0,0)]
+&C_REMOVE $$calendar/remove *:@pemit %#=[u(REMOVE,%0)]
+&C_ZONE $$calendar/zone *:@pemit %#=[u(SET_ZONE,trim(%0))]
+# ---- The hours are those of who reads: the zone that they told here, or the one of their attribute TZ, or the one of the game
+&ZONE [setq(8,get(me/DZ_[u(#{core}/ID,%0)]))][switch(1,t(strlen(%q8)),%q8,t(valid(timezone,%0)),%0,local)]
+&WHEN [timefmt($a $d $b $H:$M,%0,%1)]
+&ZONE_NAME [timefmt($Z,secs(),ulocal(ZONE,%#))]
+# These expressions are apart: inside ifelse() or switch(), their \ would be lost
+&IS_DATE [regmatch(%0,^\\d\\d\\d\\d-\\d\\d-\\d\\d \\d\\d:\\d\\d$)]
+&IS_ZONE [regmatch(%0,^\[A-Za-z0-9_/+.-\]+$)]
+# 2027-01-09 20:30 in the zone of %#, or nothing. A day that is not in the month is refused
+&MOMENT [setq(8,secscalc(%0))][ifelse(and(u(IS_DATE,%0),isnum(%q8)),ifelse(strmatch(timefmt($Y-$m-$d $H:$M,%q8,utc),%0),convtime(timefmt($a $b $d $H:$M:$S $Y,%q8,utc),ulocal(ZONE,%#)),),)]
+# ---- The events
+&IS_EVENT [and(isnum(%0),hasattr(me,E_%0))]
+&TIME [before(after(get(me/E_%0),^),^)]
+&TITLE_OF [before(after(after(get(me/E_%0),^),^),^)]
+&TEXT [after(after(after(get(me/E_%0),^),^),^)]
+&COMES [t(match(get(me/W_%0),u(#{core}/ID,%1)))]
+&GUESTS [trim(squish(iter(get(me/W_%0),u(#{core}/FROM_ID,%i0))))]
+&BY_TIME [iter(sort(iter(lattr(me/E_*),[before(after(get(me/%i0),^),^)]:[after(%i0,_)])),after(%i0,:))]
+&MINE [words(wildgrep(me,E_*,[u(#{core}/ID,%#)]^*))]
+&CAN_REMOVE [or(strmatch(before(get(me/E_%0),^),u(#{core}/ID,%#)),ulocal(#{zones}/IS_STAFF,%#))]
+&LIST
+  [setq(1,ulocal(BY_TIME))][setq(2,ulocal(ZONE,%#))][u(#{core}/SCREEN,The calendar of [config(mush_name)],ifelse(words(%q1),[u(#{core}/COLUMNS,%b%b%b%b[ljust(When,18)][ljust(What,42)]Players)]
+  [iter(%q1,%r[ifelse(ulocal(COMES,%i0,%#),*,%b)][clickable($calendar %i0,rjust(%i0,4))]. [ljust(ulocal(WHEN,ulocal(TIME,%i0),%q2),18)][u(#{core}/CELL,ulocal(TITLE_OF,%i0),40)][rjust(words(get(me/W_%i0)),8)],%b,@@)],),Nothing is planned.,
+  [ifelse(words(%q1),* is where you go. [u(#{core}/TIP,To read about one,$calendar <number>)]%r,)][u(#{core}/TIP,To add one,$calendar/add 2027-01-09 20:30=<title>/<text>)]%rHours: [ulocal(ZONE_NAME)]. [u(#{core}/TIP,To see yours,$calendar/zone America/Montreal)])]
+&NONE [u(#{core}/NO_SUCH,event,%0,$calendar)]
+&SHOW
+  [ifelse(ulocal(IS_EVENT,%0),[setq(1,ulocal(TIME,%0))][setq(2,ulocal(GUESTS,%0))][setq(3,ulocal(TEXT,%0))][u(#{core}/SCREEN,ulocal(TITLE_OF,%0),
+  [u(#{core}/FIELD,When,[ulocal(WHEN,%q1,ulocal(ZONE,%#))] [ulocal(ZONE_NAME)]%, [ifelse(gt(%q1,secs()),in [u(#{core}/DUR,sub(%q1,secs()))],it has begun)])][u(#{core}/FIELD,By,u(#{notes}/AUTHOR,before(get(me/E_%0),^)))]
+  [u(#{core}/FIELD,Players,ifelse(words(%q2),u(#{core}/NAMES,%q2),nobody yet))][ifelse(strlen(%q3),u(#{core}/FIELD,What,%q3),)],,
+  ifelse(ulocal(COMES,%0,%#),u(#{core}/TIP,To leave it,$calendar/leave %0),u(#{core}/TIP,To come,$calendar/join %0)))],u(NONE,%0))]
+&ADD
+  [setq(1,ulocal(MOMENT,%0))][setq(3,left(u(#{core}/CLEAN,%1),40))][switch(1,not(strlen(%q1)),I do not understand this date. [u(#{core}/TIP,To write it,$calendar/add 2027-01-09 20:30=<title>/<text>)],lt(%q1,secs()),This moment is in the past.,gt(%q1,add(secs(),31536000)),This is more than one year away.,
+  not(strlen(%q3)),What is its title?,gt(strlen(%2),1000),This text is too long: 1000 characters at most.,and(gte(ulocal(MINE),v(MAX_EACH)),not(ulocal(#{zones}/IS_STAFF,%#))),You have planned [v(MAX_EACH)] events already.,gte(words(lattr(me/E_*)),v(MAX)),The calendar is full.,
+  [setq(2,add(v(COUNTER),1))][set(me,COUNTER:%q2)][setq(4,u(#{core}/ID,%#))][set(me,E_%q2:%q4^%q1^%q3^%2)][set(me,W_%q2:%q4)]Event added: %q3%, [ulocal(WHEN,%q1,ulocal(ZONE,%#))] [ulocal(ZONE_NAME)]. [u(#{core}/TIP,To read it,$calendar %q2)])]
+&COME
+  [setq(1,u(#{core}/ID,%#))][setq(2,get(me/W_%0))][switch(1,not(ulocal(IS_EVENT,%0)),u(NONE,%0),and(%1,ulocal(COMES,%0,%#)),You are in the list of this event already.,and(not(%1),not(ulocal(COMES,%0,%#))),You are not in the list of this event.,and(%1,gte(words(%q2),50)),There are too many players in this event.,
+  [set(me,W_%0:[ifelse(%1,trim(%q2 %q1),remove(%q2,%q1))])][ifelse(%1,You come to,You no longer come to)]: [ulocal(TITLE_OF,%0)].)]
+&FORGET [set(me,E_%0:)][set(me,W_%0:)][set(me,N_%0:)]
+&TELL [pemit(filter(#{core}/ONLINE,ulocal(GUESTS,%0)),[u(#{core}/DIM,Calendar:)] %1)]
+&REMOVE
+  [switch(1,not(ulocal(IS_EVENT,%0)),u(NONE,%0),not(ulocal(CAN_REMOVE,%0)),This event is not yours.,[setq(3,ulocal(TITLE_OF,%0))][ifelse(gt(ulocal(TIME,%0),secs()),u(TELL,%0,"%q3" will not happen.),)][u(FORGET,%0)]Event removed: %q3.)]
+&SET_ZONE
+  [switch(1,strmatch(%0,none),[set(me,DZ_[u(#{core}/ID,%#)]:)]You see the hours of the game.,not(u(IS_ZONE,%0)),u(BAD_ZONE),not(t(valid(timezone,%0))),u(BAD_ZONE),[set(me,DZ_[u(#{core}/ID,%#)]:%0)]You see the hours of %0. It is [timefmt($H:$M,secs(),%0)].)]
+&BAD_ZONE There is no such zone. [u(#{core}/TIP,To write it,$calendar/zone America/Montreal)], or the hours to add to universal time, such as -5.
+# Every minute: a word before the beginning, one at the beginning, and the old events go. After a long stop of the game, nobody is told late
+&TICK think [iter(lattr(me/E_*),ulocal(LOOK,after(%i0,_)),%b,@@)]
+&LOOK
+  [setq(1,sub(ulocal(TIME,%0),secs()))][setq(2,add(0,get(me/N_%0)))][switch(1,lt(%q1,sub(0,v(OVER))),u(FORGET,%0),and(lte(%q1,0),lt(%q2,2)),[set(me,N_%0:2)][ifelse(gt(%q1,-600),u(TELL,%0,"[ulocal(TITLE_OF,%0)]" begins now.),)],
+  and(gt(%q1,0),lte(%q1,v(BEFORE)),lt(%q2,1)),[set(me,N_%0:1)][u(TELL,%0,"[ulocal(TITLE_OF,%0)]" begins in [u(#{core}/DUR,%q1)].)])]
+&HELP_CALENDAR $calendar
+  what is planned, and who comes
+  $calendar <number> tells all about one event. $calendar/join <number>: you come, and you will be told a quarter of an hour before, then when it begins. $calendar/leave <number>: you do not come any more.
+  The hours are yours if you told your zone: $calendar/zone America/Montreal, or the hours to add to universal time, such as -5. $calendar/zone none: the hours of the game.
+&HELP_CALENDAR_ADD $calendar/add <date>=<title>/<text>
+  plan an event for everybody
+  $calendar/add 2027-01-09 20:30=A walk outside/Bring a spacesuit: the year, the month and the day, then the hour, in your zone. The text is not needed.
+  $calendar/remove <number> cancels an event of yours, and tells those who wanted to come. An event leaves the calendar four hours after it began.

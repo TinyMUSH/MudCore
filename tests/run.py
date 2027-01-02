@@ -530,13 +530,15 @@ def scenes(wizard, port, number):
                  "$key/add {}=x", "$key/remove door={}", "$zone {}", "$zone/create {}", "$zone/move {}={}", "$zone/delete {}", "$roster {}", "$roster/add {}={}", "$roster/remove {}={}", "$ranks {}", "$rank {}", "$rank {}=1", "$rank me={}", "$rank/names {}={}", "$rank/chiefs {}={}", "$group {}", "$gwho {}", "$group/join {}", "$group/create {}=x", "$group/add {}=x", "$watch {}",
                  "$watch/off {}", "$online {}", "$ambience/add {}", "$ambience", "$ambience/every {}", "$ambience/remove {}", "$ambience/remove 1", "$comment {}",
                  "$comments", "$comments/clear", "$ooc {}", "$ooc :{}", "$ooc/mark {}", "$ooc/zone {}", "$rp/on {}", "$rp", "$meet {}", "$meet/go {}", "$meet/bring {}",
-                 "$meet/no {}", "$staff/add {}=x", "$staff/remove {}", "$rp/off", "look me", "look"):
+                 "$meet/no {}", "$staff/add {}=x", "$staff/remove {}", "$rp/off", "$scene {}", "$scene", "$turns", "$calendar {}", "$calendar/zone {}", "$calendar/add {}=x", "$calendar/add 2027-12-01 10:00={}/{}",
+                 "$calendar/join {}", "$calendar/leave {}", "$calendar/remove {}", "$calendar", "$calendar 1", "$request {}", "$requests", "$requests {}", "$requests 1", "$request/answer {}={}",
+                 "$request/answer 1={}", "$request/take {}", "$request/close {}", "look me", "look", "$scene/end"):
         for player in (joe,):
             player.command(text.replace("{}", code))
 
     for text in ("$zone/create Host", "$rank/names host={}|b|c", "$ranks host", "$roster/add host=joe", "$rank host/joe=1", "$rank joe", "$finger joe",
                  "$zone host", "$zones", "$roster host", "$rank/chiefs host={}", "$zone/move {}={}", "$rank/names {}={}", "$zone/create {}", "$zone/delete {}", "$zone/delete host",
-                 "$staff/add joe={}", "$staff/add {}={}", "$staff", "$staff/all", "$staff/remove joe", "$staff/remove {}", "$ooc/mark {}", "$ooc/zone {}"):
+                 "$staff/add joe={}", "$staff/add {}={}", "$staff", "$staff/all", "$staff/remove joe", "$staff/remove {}", "$ooc/mark {}", "$ooc/zone {}", "$requests", "$requests 1", "$request/answer 1={}", "$request/close 1", "$calendar", "$calendar 1", "$calendar/remove 1"):
         wizard.command(text.replace("{}", code))
 
     time.sleep(0.5)
@@ -741,6 +743,209 @@ def scenes(wizard, port, number):
     wizard.see("$staff/remove joe", "Staff member removed: Joe")
     ann.see("$staff/all", "Nobody is in this list")
 
+    yield "the scene of a place"
+    scene = number("scene")
+
+    for who in ("Joe", "Ann"):
+        wizard.command(f"@tel *{who}={room}")
+
+    wizard.command(f"@tel me={street}")
+    joe.see("$scene", "Nobody has set the scene", r"\$scene <text>")
+    joe.see("$turns", "Nobody has spoken here|Last words")
+    ann.see("$scene Rain | and wind; %[add(1,1)%], everywhere", "Scene saved: Bar")
+    joe.see("@@", "Ann sets the scene: Rain")
+    joe.see("look", r"(?m)^Scene: Rain / and wind; \[add\(1,1\)\], everywhere$")
+    joe.see("$scene", "Rain / and wind", "By: +Ann, ")
+    ann.command("say first")
+    joe.see("$turns", r"1\. Ann +\d+s ago", "Joe +not yet")
+    joe.command("pose second")
+    time.sleep(0.2)
+    ann.see("$turns", r"(?s)1\. Ann.*2\. Joe")
+    ann.command("pose answers")
+    time.sleep(0.2)
+    ann.see("$turns", r"(?s)1\. Joe.*2\. Ann", no=["not yet"])
+    # Who wrote it is here: Joe owns the room, and can change it. Ann cannot change the scene of Joe
+    joe.see("$scene Dust", "Scene saved")
+    joe.see("$turns", "Nobody has spoken here")
+    ann.see("$scene Mine", "Joe has set the scene, and is still here")
+    ann.see("$scene/end", "Joe has set the scene, and is still here")
+    wizard.command(f"@tel *Joe={street}")
+    ann.see("$scene Mine now", "Scene saved")
+    ann.see("$scene/end", "Scene ended: Bar")
+    ann.see("$scene/end", "Nobody has set")
+    ann.see("look", "Exits|People", no=["Scene:"])
+    ann.see(f"$scene {'long ' * 250}", "too long: 1000")
+    # It stays as long as somebody is there
+    ann.see("$scene A candle", "Scene saved")
+    wizard.command(f"@trigger {scene}/TICK")
+    ann.see("$scene", "A candle")
+    wizard.command(f"@tel *Ann={street}")
+    wizard.command(f"@trigger {scene}/TICK")
+    time.sleep(0.2)
+    wizard.command(f"@tel *Ann={room}")
+    ann.see("$scene", "Nobody has set the scene")
+    ann.see("$turns", "Nobody has spoken")
+    # A room that does not use SPEECHMOD
+    plain = wizard.value("create(Plain,10,r)")
+    wizard.command(f"@tel *Ann={plain}")
+    ann.command("say nobody counts")
+    ann.see("$turns", "does not count the turns", "SPEECHMOD")
+    wizard.command(f"@tel *Ann={street}")
+
+    yield "calendar"
+    calendar = number("calendar")
+
+    for letter in "EWN":
+        wizard.command(f"@wipe {calendar}/{letter}_*")
+
+    wizard.command(f"&COUNTER {calendar}=")
+    joe.see("$calendar", "Nothing is planned", r"\$calendar/add", "Hours: ")
+    joe.see("$calendar/zone Nowhere/Bad", "no such zone")
+    joe.see("$calendar/zone utc", "hours of utc")
+    ann.see("$calendar/zone 5", "hours of 5")
+    at = time.gmtime(time.time() + 3 * 86400)
+    day, hour = time.strftime("%Y-%m-%d", at), "12:30"
+    joe.see(f"$calendar/add {day} {hour}=A walk; %[add(1,1)%]/Bring a suit, or two | x", r"Event added: A walk; \[add\(1,1\)\], \w+ \d+ \w+ 12:30")
+    joe.see("$calendar", r"\*   1\. \w+ \d+ \w+ 12:30 +A walk; \[add\(1,1\)\] +1")
+    ann.see("$calendar", r"    1\. \w+ \d+ \w+ 17:30 +A walk")
+    ann.see("$calendar 1", "A walk", "17:30", "By: +Joe", "Players: +Joe", r"Bring a suit, or two \| x", r"\$calendar/join 1")
+    ann.see("$calendar/join 1", "You come to: A walk")
+    ann.see("$calendar/join 1", "already")
+    ann.see("$calendar 1", r"Ann(,| and) Joe|Joe(,| and) Ann", r"\$calendar/leave 1")
+    ann.see("$calendar/leave 1", "no longer come")
+    ann.see("$calendar/leave 1", "not in the list")
+    ann.see("$calendar/join 1", "You come to")
+    ann.see("$calendar/remove 1", "not yours")
+    ann.see("$calendar 7", 'no event "7"')
+    ann.see("$calendar/join x", 'no event "x"')
+
+    for bad, answer in (("tomorrow", "do not understand"), ("2027-02-31 10:00", "do not understand"), ("2030-13-01 10:00", "do not understand"), (f"{day} 25:00", "do not understand"),
+                        ("2020-01-01 10:00", "in the past"), ("2100-01-01 10:00", "more than one year")):
+        ann.see(f"$calendar/add {bad}=x", answer)
+
+    # The same hour is another moment in another zone
+    ann.see(f"$calendar/add {day} 17:30=Same hour", "17:30")
+    joe.see("$calendar 2", "12:30")
+
+    for turn in range(4):
+        ann.command(f"$calendar/add {day} 18:0{turn}=More")
+
+    ann.see(f"$calendar/add {day} 19:00=Too many", "5 events already")
+    # Somebody comes back: the words before the beginning, at the beginning, and the end
+    first, rest = wizard.value(f"get({calendar}/E_1)").split("^", 1)
+    rest = rest.split("^", 1)[1]
+    wizard.command(f"&E_1 {calendar}={first}^[add(secs(),600)]^{rest.split('^')[0].split(';')[0]}^x".replace("[add(secs(),600)]", str(int(time.time()) + 600)))
+    wizard.command(f"@trigger {calendar}/TICK")
+    ann.see("@@", r'Calendar: "A walk" begins in')
+    wizard.command(f"@trigger {calendar}/TICK")
+    ann.see("$calendar 1", "A walk", no=["begins in"])
+    wizard.command(f"&E_1 {calendar}={first}^{int(time.time()) - 5}^A walk^x")
+    wizard.command(f"@trigger {calendar}/TICK")
+    ann.see("@@", r'Calendar: "A walk" begins now')
+    ann.see("$calendar 1", "it has begun")
+    wizard.command(f"&E_1 {calendar}={first}^{int(time.time()) - 20000}^A walk^x")
+    wizard.command(f"@trigger {calendar}/TICK")
+    time.sleep(0.2)
+    ann.see("$calendar 1", "no event", no=["begins"])
+    joe.see("$calendar/join 2", "You come to")
+    ann.see("$calendar/remove 2", "Event removed: Same hour")
+    joe.see("@@", '"Same hour" will not happen')
+    wizard.see("$calendar/remove 3", "Event removed")
+
+    # A full calendar stays under the limit of the functions
+    for turn in range(40):
+        wizard.command(f"&E_9{turn:02} {calendar}={first}^{int(time.time()) + 90000 + turn}^Event {turn}^x")
+
+    ann.see(f"$calendar/add {day} 19:00=Full", "5 events already|is full")
+    cost = wizard.value(f"setq(0,u({calendar}/LIST))][fcount()")
+
+    if not cost.isdecimal() or int(cost) > 2000:
+        raise Failure(f"too many functions for a full calendar: {cost}")
+
+    print(f"    functions used by a full calendar: {cost}")
+    wizard.command(f"@wipe {calendar}/E_9*")
+    ann.command("$calendar/zone none")
+
+    yield "requests"
+    requests = number("requests")
+
+    for letter in ("R", "RC", "A", "H", "U", "Z"):
+        wizard.command(f"@wipe {requests}/{letter}_*")
+
+    wizard.command(f"&COUNTER {requests}=")
+    joe.see("$requests", "You have asked for nothing", r"\$request <text>")
+    joe.see("$request A new name; %[add(1,1)%], please | now", r"Request sent: 1\.", "Nobody of the staff is on duty")
+    joe.see("$requests", r"1\. Joe +\d+s +new +A new name; \[add\(1,1\)\]")
+    # Nobody else can read it, nor learn that it exists
+    ann.see("$requests", "You have asked for nothing", no=["new name"])
+
+    for command in ("$requests 1", "$request/answer 1=x", "$request/close 1"):
+        ann.see(command, 'no request "1"', no=["new name"])
+
+    ann.see("$request/take 1", "Only the staff can do this")
+    ann.see(f"think <[get({requests}/R_1)][u({requests}/TEXT,R_1)][u({requests}/SHOW,1)]>", "<", no=["new name"])
+    wizard.see("$staff/add ann=Helps", "Staff member saved")
+    ann.see("$requests", r"1\. Joe")
+    ann.see("$requests 1", "Request 1: new", r"A new name; \[add\(1,1\)\], please \| now")
+    ann.see("$request/take 1", "Request taken: 1")
+    joe.see("@@", "Request 1: Ann takes care of it")
+    ann.see("$request/answer 1=Which one; %[add(1,1)%], exactly?", "Answer sent")
+    joe.see("@@", "Request 1: Ann answers", r"\$requests 1")
+    joe.see("$requests", r"\*   1\. Joe +\d+s +Ann ")
+    joe.see("$requests 1", "Request 1: Ann is in charge", r"Which one; \[add\(1,1\)\], exactly\?")
+    joe.see("$requests", r"(?m)^    1\. Joe")
+    joe.see("$request/answer 1=Lord Joe", "Answer sent")
+    ann.see("@@", "Request 1: Joe answers")
+    joe.see("$request Another thing", r"Request sent: 2\.", no=["Nobody of the staff"])
+    ann.see("@@", "Request 2: Joe asks for something")
+    ann.see("$request/close 1", "Request closed: 1")
+    joe.see("@@", "Request 1: Ann closes it")
+    ann.see("$requests", r"2\. Joe", no=[r"1\. Joe"])
+    joe.see("$requests", r"1\. Joe +\d+s +closed", r"2\. Joe +\d+s +new")
+    joe.see("$request/answer 1=More", "This request is closed")
+    joe.see("$requests 99", 'no request "99"')
+    # Joe has not read that it was closed: they learn it when they come back
+    joe.sock.close()
+    time.sleep(0.5)
+    joe = Player("127.0.0.1", port, "Joe", PASSWORD)
+    time.sleep(0.3)
+    joe.command("@@")
+
+    if not any("Your requests: there is something new" in line for line in joe.history):
+        raise Failure(f"no word about the closed request: {joe.history}")
+
+    joe.see("$requests 1", "Request 1: closed", "Lord Joe")
+
+    for turn in range(4):
+        joe.command(f"$request Number {turn}")
+
+    joe.see("$request One more", "5 open requests already")
+    joe.see(f"$request {'long ' * 400}", "too long: 1500")
+    wizard.see("$staff/remove ann", "removed")
+    ann.see("$requests 2", "no request")
+    # Two weeks later
+    wizard.command(f"@trigger {requests}/TICK")
+    joe.see("$requests 1", "closed")
+    wizard.command(f"&Z_1 {requests}={int(time.time()) - 15 * 86400}")
+    wizard.command(f"@trigger {requests}/TICK")
+    time.sleep(0.2)
+    joe.see("$requests 1", "no request")
+
+    if wizard.value(f"lattr({requests}/?_1)"):
+        raise Failure(f"something remains of an old request: {wizard.value(f'lattr({requests}/?_1)')}")
+
+    for turn in range(28):
+        wizard.command(f"&R_9{turn:02} {requests}={first}^{int(time.time()) - turn}^Request {turn}")
+
+    wizard.see("$request No space", "too many requests")
+    cost = wizard.value(f"setq(0,u({requests}/LIST_ALL))][fcount()")
+
+    if not cost.isdecimal() or int(cost) > 2000:
+        raise Failure(f"too many functions for all the requests: {cost}")
+
+    print(f"    functions used by a full list of requests: {cost}")
+    wizard.command(f"@wipe {requests}/R_*")
+
     yield "the same look"
     wizard.command(f"@tel me={street}")
     wizard.command("$place/add corner=2")
@@ -756,8 +961,13 @@ def scenes(wizard, port, number):
     joe.command(f"@tel me={street}")
     wizard.command(f"@tel *Joe={street}")
     joe.command("$comment The same everywhere")
+    joe.command("$scene A long text that must be cut in several lines, because it is more than what one line of the screen can show.")
+    joe.command("say Hello")
+    wizard.command(f"&E_901 {calendar}={first}^{int(time.time()) + 90000}^An event with a title that takes 40 places^{'A long text. ' * 12}")
+    wizard.command(f"&R_901 {requests}={first}^{int(time.time()) - 90000}^{'A long text. ' * 12}")
     lists = ("$who", "$who zzz", "$where", "$finger", "$places", "$view", "$ds", "$name/who", "$compass", "$path", "$groups", "$group lookers", "$zones", "$zone halls",
-             "$roster halls", "$watch", "$online", "$ambience", "$comments", "$comments/all", "$rp", "$meet", "$staff", "$staff/all", "$help", "$help here", "$help $group")
+             "$roster halls", "$watch", "$online", "$ambience", "$comments", "$comments/all", "$rp", "$meet", "$staff", "$staff/all", "$scene", "$turns", "$calendar", "$calendar 901", "$requests", "$requests 901", "$requests/mine",
+             "$help", "$help here", "$help $group")
 
     for player in (wizard, joe):
         player.command("@@")

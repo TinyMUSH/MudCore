@@ -10,7 +10,7 @@
 &C_HELP $$help:@pemit %#=[u(INDEX)]
 &C_TOPIC $$help *:@pemit %#=[ifelse(or(strmatch(%0,here),strmatch(%0,room)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,%0),%0,%l))]
 # A command of the lists that needs a name or a text, typed without it. The tests check that none is missing
-&C_ALONE/regexp $^\$(last|place|join|tt|place/add|view/set|detail|mutter|shout|go|path/add|knock|lock|unlock|keys|group|gwho|group/add|group/create|group/join|roster/add|rank|zone/create|comment|ooc/mark|staff/add)$:@pemit %#=[u(ALONE,$%1)]
+&C_ALONE/regexp $^\$(last|place|join|tt|place/add|view/set|detail|mutter|shout|go|path/add|knock|lock|unlock|keys|group|gwho|group/add|group/create|group/join|roster/add|rank|zone/create|comment|ooc/mark|staff/add|calendar/add|request)$:@pemit %#=[u(ALONE,$%1)]
 &ALONE [setq(0,first(ulocal(LABELLED,%0)))][ifelse(strlen(%q0),[setq(1,extract(get(%q0),1,1,|))][setq(2,u(#{core}/KEY,%q1))]This command needs more: %q2,This command needs more.)]%r[u(#{core}/TIP,To read about it,$help %0)]
 # How the lists call a page: by its command, "$group/add", or by its name when it is not about a command that begins with $
 &LABEL [ifelse(strmatch(%0,$*),trim(before(extract(%0,1,1,|),<)),lcstr(edit(after(%1,_),_,%b)))]

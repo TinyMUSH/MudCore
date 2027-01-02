@@ -40,4 +40,4 @@
   For the staff: $staff/off when you are here to play, $staff/on when you can help.
 &HELP_STAFF_ADD $staff/add <player>=<what they do>
   put somebody in the list of the staff
-  Again with another text to change it, and $staff/remove <player> to take them out. Only for wizards. This list gives no right.
+  Again with another text to change it, and $staff/remove <player> to take them out. Only for wizards. This list gives one right: to read and answer the requests of the players, with $requests.

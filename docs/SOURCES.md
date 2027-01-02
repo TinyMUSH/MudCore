@@ -31,6 +31,8 @@
 - **The data are on the object of the system**, in `D<letter>_<number>_<creation>`: `u(#{core}/ID,<object>)` gives the end of this name. A number is used again after `@destroy`, so the date of creation is needed. The parent of the systems erases once a week the data of what no longer exists.
 - **Do not do again what the server does.** Look in `help commands list` and `help function list` first.
 - A command begins with `$`, and has a page in `$help` and a scene in the tests.
+- A command has 2500 functions at most. Give a limit to each list, and measure the full list in the tests, as they do for the calendar.
+- Inside `ifelse()` and `switch()`, a regular expression loses its `\`. Put it in an attribute of its own.
 - The registers `%q0` to `%q9` are shared by the functions called with `u()`. Use `ulocal()` if you need yours after the call.
 
 ## The Look

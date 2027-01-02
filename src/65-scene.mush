@@ -1,0 +1,58 @@
+# What is going on in a place: the scene as it is now, and whose turn it is
+
+@object scene "Scene"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE The scene of a place
+&MAX 1000
+&EVERY 4,14,24,34,44,54 * * * *
+# DS_<room>: <who wrote it>^<time>^<text>. DT_<room>: <player>^<time of their last words>|..., the oldest first
+&C_SHOW $$scene:@pemit %#=[u(SHOW,%l)]
+&C_SET $$scene *:@pemit %#=[u(SET,%l,squish(trim(stripansi(%0))))]
+&C_END $$scene/end:@pemit %#=[u(END,%l)]
+&C_TURNS $$turns:@pemit %#=[u(TURNS,%l)]
+&OF [get(me/DS_[u(#{core}/ID,%0)])]
+&WRITER [u(#{core}/FROM_ID,before(ulocal(OF,%0),^))]
+&TEXT [after(after(ulocal(OF,%0),^),^)]
+# For the parent of the rooms
+&BRIEF/visual [setq(2,ulocal(TEXT,%0))][ifelse(strlen(%q2),Scene: %q2,)]
+# The scene belongs to who wrote it, as long as they are there
+&IS_HERE [and(t(%1),t(match(ulocal(#{core}/PEOPLE,%0),%1)))]
+&CAN_CHANGE [setq(8,ulocal(WRITER,%0))][or(strmatch(%q8,%#),not(ulocal(IS_HERE,%0,%q8)),u(#{core}/OWNS,%#,%0))]
+&REFUSED [name(ulocal(WRITER,%0))] has set the scene, and is still here: ask them to change it.
+&PUT [setq(7,u(#{core}/ID,%0))][set(me,DT_%q7:)][set(me,DS_%q7:%1)]
+&TELL [pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%1)]
+&SHOW
+  [setq(1,ulocal(OF,%0))][u(#{core}/SCREEN,The scene: [name(%0)],
+  ifelse(strlen(%q1),%r%b%b[wrap(ulocal(TEXT,%0),76,left,,,2)][u(#{core}/FIELD,By,[u(#{notes}/AUTHOR,before(%q1,^))]%, [u(#{core}/DUR,sub(secs(),before(after(%q1,^),^)))] ago)],),Nobody has set the scene here.,
+  [u(#{core}/TIP,To set it,$scene <text>)]%r[u(#{core}/TIP,To see whose turn it is,$turns)])]
+&SET
+  [switch(1,not(ulocal(CAN_CHANGE,%0)),u(REFUSED,%0),not(strlen(%1)),What does one see here now?,gt(strlen(%1),v(MAX)),This text is too long: [v(MAX)] characters at most.,
+  [u(PUT,%0,[u(#{core}/ID,%#)]^[secs()]^[edit(%1,|,/)])][u(TELL,%0,[u(#{voice}/PNAME,%#)] sets the scene: %1)]Scene saved: [name(%0)]. [u(#{core}/TIP,To end it,$scene/end)])]
+&END
+  [switch(1,not(strlen(ulocal(OF,%0))),Nobody has set the scene here.,not(ulocal(CAN_CHANGE,%0)),u(REFUSED,%0),[u(PUT,%0,)][u(TELL,%0,[u(#{voice}/PNAME,%#)] ends the scene.)]Scene ended: [name(%0)].)]
+# ---- Whose turn is it?
+# The parent of the rooms calls this for each thing said. Anybody can: it only notes that %# has spoken where they are
+&HEARD/visual [ifelse(hastype(%#,PLAYER),[setq(7,u(#{core}/ID,loc(%#)))][setq(6,u(#{core}/PUT,get(me/DT_%q7),u(#{core}/ID,%#),secs()))][set(me,DT_%q7:[extract(%q6,max(1,sub(words(%q6,|),29)),30,|)])],)]
+&SPOKE [u(#{core}/FROM_ID,before(%0,^))]
+&TURNS
+  [setq(1,ulocal(#{core}/PEOPLE,%0))][setq(2,get(me/DT_[u(#{core}/ID,%0)]))]
+  [setq(3,trim(squish(iter(%q2,[setq(5,ulocal(SPOKE,%i0))][ifelse(and(t(%q5),t(match(%q1,%q5))),%q5^[after(%i0,^)],)],|))))]
+  [setq(4,setdiff(%q1,iter(%q3,before(%i0,^))))]
+  [u(#{core}/SCREEN,Whose turn: [name(%0)],ifelse(words(%q3),[u(#{core}/COLUMNS,%b%b%b[ljust(Name,22)]Last words)][iter(%q3,%r[rjust(inum(0),3)]. [u(#{core}/CELL,u(#{core}/PNAME,before(%i0,^)),22)][u(#{core}/DUR,sub(secs(),after(%i0,^)))] ago,%b,@@)]
+  [iter(ulocal(#{core}/SORTED,%q4),%r%b%b%b%b%b[u(#{core}/CELL,u(#{core}/PNAME,%i0),22)]not yet,%b,@@)],),Nobody has spoken here yet.,
+  [ifelse(or(words(%q3),not(strmatch(hasflag(%0,SPEECHMOD),0))),The first one has waited the longest. This is a help%, not a rule.,This room does not count the turns.%r[u(#{core}/TIP,For its owner%, to count them,@set here=SPEECHMOD)])])]
+# A scene ends when nobody is there any more
+&IS_EMPTY [setq(8,u(#{core}/FROM_ID,after(%0,_)))][not(and(t(%q8),words(ulocal(#{core}/PEOPLE,%q8))))]
+&TICK think [iter(filter(IS_EMPTY,lattr(me/DS_*) [lattr(me/DT_*)]),set(me,%i0:),%b,@@)]
+&HELP_SCENE $scene <text>
+  say what one sees here now, for those who arrive
+  Rain, a broken window, a fire that goes out: what is true now, and not in the description of the room. Everybody sees it when they look at the room.
+  $scene alone shows it, with who wrote it. $scene/end removes it. While its author is here, only they and the owner of the room can change it.
+  It goes away by itself a few minutes after the last player.
+&HELP_TURNS $turns
+  who has waited the longest to speak here
+  The first of the list is the one that the others wait for. What you say and what you pose count, in the rooms that use the parent of MudCore and have the flag SPEECHMOD.
+  A new scene, with $scene <text>, begins a new list. $ooc, $tt and $mutter do not count.

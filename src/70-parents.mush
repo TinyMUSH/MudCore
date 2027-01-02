@@ -34,14 +34,14 @@
   [setq(0,filter(IS_PLAYER,%0))][setq(1,setdiff(%0,%q0))]
   [ifelse(words(%q0),[ansi(v(COLOR_LABEL),u(LABEL_PEOPLE))] [iter(%q0,u(LINK,%i0,ulocal(SHOW_PERSON,%i0)),%b,%,%b)],)]
   [ifelse(words(%q1),[ifelse(words(%q0),%r,)][ansi(v(COLOR_LABEL),u(LABEL_THINGS))] [iter(%q1,u(LINK,%i0,ulocal(SHOW_THING,%i0)),%b,%,%b)],)]
-  [setq(2,trim([u(#{places}/BRIEF,num(me))]|[u(#{views}/BRIEF,num(me))],b,|))][ifelse(strlen(%q2),[ifelse(words(%0),%r,)][edit(%q2,|,%r)],)]
+  [setq(2,trim(squish([u(#{scene}/BRIEF,num(me))]|[u(#{places}/BRIEF,num(me))]|[u(#{views}/BRIEF,num(me))],|),b,|))][ifelse(strlen(%q2),[ifelse(words(%0),%r,)][edit(%q2,|,%r)],)]
 &EXITFORMAT
   [switch(u(EXITS_AS),compass,u(#{way}/COMPASS,%0),
   lines,[ansi(v(COLOR_LABEL),u(LABEL_EXITS))][iter(%0,[ifelse(eq(mod(inum(0),3),1),%r%b%b,)][ljust(u(EXIT,%i0),25)],%b,@@)],
   [ansi(v(COLOR_LABEL),u(LABEL_EXITS))] [iter(%0,u(EXIT,%i0),%b,%,%b)])]
 &EXIT [clickable(goto %0,ulocal(SHOW_EXIT,%0))]
 # For the rooms with the flag SPEECHMOD
-&SPEECHFORMAT [u(#{voice}/SPEECH,%0,%1)]
+&SPEECHFORMAT [ulocal(#{scene}/HEARD)][u(#{voice}/SPEECH,%0,%1)]
 
 @object exit_parent "MudCore Exit Parent"
 @flags PARENT_OK

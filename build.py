@@ -111,7 +111,7 @@ def check_look(thing, name, value):
     """A system must look like the others. Returns what is wrong in this attribute."""
     wrong = [f'"{text}" is for the library: use #{{core}}/{better}' for text, better in SHARED.items() if text in value]
     code = value.partition(":")[2] if name.startswith("C_") else value
-    code = without_calls(code, r"#\{core\}/(?:KEY|TIP|NO_SUCH)|clickable")
+    code = without_calls(code, r"#\{core\}/(?:KEY|TIP|NO_SUCH)|clickable|timefmt")
 
     if found := re.search(r"(?<![\w$\\])\$[a-z]+(?:/[a-z]+)?(?= |[.,:;)\]]|$)", code):
         wrong.append(f"the command {found[0]} has no color: use #{{core}}/TIP or #{{core}}/KEY")

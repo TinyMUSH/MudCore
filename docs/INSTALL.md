@@ -53,12 +53,18 @@ The place decides, and no flag does: a flag is wrong as soon as somebody goes el
 
 To see the flag `FIXED` of the players, MudCore needs the parameter `pub_flags`, which is on by default. Without it, it moves nobody.
 
+## The Scenes, the Calendar and the Requests
+
+- `$scene` adds a line to the description of a room, and `$turns` tells who waits to speak. Both need the room parent of MudCore.
+- `$calendar` shows the hours of each player, if they told their zone with `$calendar/zone`. MudCore can also read the attribute `TZ` of a player, when it is visual.
+- `$request` is private: its author and the staff read it, and the wizards, who can read everything. The staff is the list of `$staff/add`, and the wizards. **Before you update from an older version, look at this list with `$staff/all`**: those who are in it can now read the requests.
+
 ## The Parents
 
 | To | Type |
 |---|---|
 | Show a room as MudCore does | `@parent here=<room parent>` |
-| Let players speak under another name there | `@set here=SPEECHMOD` |
+| Let players speak under another name there, and count the turns for `$turns` | `@set here=SPEECHMOD` |
 | Let `$path` pass through a room | `@set here=NAVIGABLE` |
 | Say something else when there is no path from a room, for a lift or a ship | `&NO_PATH here=<text>`. `%0` is where the player wants to go |
 | Show the exits around a compass, or in columns | `&EXITS_AS here=compass`, or `lines` |

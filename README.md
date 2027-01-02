@@ -16,7 +16,9 @@ It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. 
 | Doors and keys | `$lock`, `$unlock`, `$knock`, `$keys` |
 | In character or out of character, and a place to take a break | `$ooc`, `$ic` |
 | Find a scene, and meet somebody | `$rp`, `$meet` |
-| Who can help | `$staff` |
+| The scene as it is now, and whose turn it is | `$scene`, `$turns` |
+| The calendar: events, who comes, in the time zone of each player | `$calendar` |
+| Who can help, and what to ask them | `$staff`, `$request`, `$requests` |
 | Groups of players | `$groups`, `$group`, `$gwho` |
 | Zones, one inside another, with their members and ranks | `$zones`, `$zone`, `$roster`, `$ranks`, `$rank` |
 | Friends, and the usual hours of the game | `$watch`, `$online` |
