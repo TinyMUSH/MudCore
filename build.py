@@ -377,8 +377,11 @@ def install(game, objects, say=print):
                 # Only wizards can read config(master_room): an object is new if its owner still has it
                 if game.value(f"strmatch(loc({number}),num(me))") == "1":
                     wizard.setdefault("@tel ##=[config(master_room)]", []).append(number)
-            elif "storage" in numbers and game.value(f"loc({number})") != f"#{numbers['storage']}":
-                game.command(f"@tel {number}=#{numbers['storage']}")
+            elif "storage" in numbers:
+                # Its home too: this is where the mover comes back, and not where its owner lives
+                for place, command in ("home", "@link"), ("loc", "@tel"):
+                    if game.value(f"{place}({number})") != f"#{numbers['storage']}":
+                        game.command(f"{command} {number}=#{numbers['storage']}")
 
         for power in thing.fields["powers"].split():
             if game.value(f"haspower({number},{power})") != "1":

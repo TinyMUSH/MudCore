@@ -564,7 +564,7 @@ def scenes(wizard, port, number):
     if any("SOMEBODY CAME" in line or "Mover" in line for line in ann.command("@@") + ann.history):
         raise Failure("the mover was seen")
 
-    if wizard.value(f"loc({number('mover')})") != wizard.value(f"home({number('mover')})"):
+    if wizard.value(f"loc({number('mover')})") != number("storage"):
         raise Failure("the mover did not come back")
 
     for name in ("aenter", "oenter", "unlock/telout"):
