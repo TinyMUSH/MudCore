@@ -26,10 +26,22 @@
 &COLOR_DIM c
 &WIDTH 78
 &SYSTEMS #{*}
-# The title of a screen: %0 is its text
+# ---- The look of MudCore. Everything that the players see is made of these elements: see docs/SOURCES.md
+# A screen: %0 the title, %1 the lines, that begin with %r and two spaces, %2 what to say without any line, %3 the advice under it
+&SCREEN/visual [ulocal(HEAD,%0)][ifelse(strlen(%1),%1,%r%b%b%2)][u(FOOT)][ifelse(strlen(%3),%r%3,)]
+# The titles of the columns, a line "Name: text", and an advice "To do this: $command"
+&COLUMNS/visual %r%b%b[u(DIM,%0)]
+&FIELD/visual %r[u(KEY,ljust(%b%b%0:,14))][wrap(%1,62,left,,,14)]
+&TIP/visual %0: [u(KEY,%1)]
+# The refusals. NO_SUCH: %0 what, %1 what was typed, %2 the command that gives the list
+&NO_SUCH/visual There is no %0 "%1".[ifelse(strlen(%2),%b[u(TIP,To see them,%2)],)]
+&NOT_YOURS/visual This room is not yours.
+&NOT_STAFF/visual Only the staff can do this.
+&WHO_IS/visual Who is that?
+# The title of a screen
 &HEAD/visual
-  [ansi(v(COLOR_LINE),--=%[)] [ansi(v(COLOR_TITLE),%0)]%b
-  [ansi(v(COLOR_LINE),%]=[repeat(-,max(2,sub(v(WIDTH),add(8,strlen(%0)))))])]
+  [setq(9,left(%0,sub(v(WIDTH),10)))][ansi(v(COLOR_LINE),--=%[)] [ansi(v(COLOR_TITLE),%q9)]%b
+  [ansi(v(COLOR_LINE),%]=[repeat(-,max(2,sub(v(WIDTH),add(8,strlen(%q9)))))])]
 &FOOT/visual %r[ansi(v(COLOR_LINE),repeat(-,v(WIDTH)))]
 &KEY/visual [ansi(v(COLOR_KEY),%0)]
 &DIM/visual [ansi(v(COLOR_DIM),%0)]

@@ -14,12 +14,14 @@
 &C_REMOVE $$watch/off *:@pemit %#=[u(REMOVE,u(#{core}/PLAYER,%0),ulocal(MINE,%#))]
 &C_HOURS $$online:@pemit %#=[u(CHART,The usual hours of [config(mush_name)],v(HOURS),v(SAMPLES),players)]
 &C_HOURS_ONE $$online *:@pemit %#=[u(ONE,u(#{core}/PLAYER,%0))]
-&C_HIDE $$online/hide:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:1)][set(me,DH_[u(#{core}/ID,%#)]:)]Your hours are no longer counted. To change your mind: $online/show
+&C_HIDE $$online/hide:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:1)][set(me,DH_[u(#{core}/ID,%#)]:)]Your hours are no longer counted. [u(#{core}/TIP,To change your mind,$online/show)]
 &C_SHOW $$online/show:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:)]Your hours are counted again.
 &MINE [trim(squish(iter(get(me/DF_[u(#{core}/ID,%0)]),u(#{core}/FROM_ID,%i0))))]
 &KEEP [set(me,DF_[u(#{core}/ID,%#)]:[iter(%0,u(#{core}/ID,%i0))])]
-&LIST [ifelse(words(%0),You are told when these players come: [u(#{core}/NAMES,%0)].[setq(1,trim(squish(iter(%0,ifelse(u(#{core}/ONLINE,%i0),%i0,)))))][ifelse(words(%q1),%b[u(#{core}/NAMES,%q1)] [ifelse(eq(words(%q1),1),is,are)] here now.,)],You watch nobody. Type: $watch <player>)]
-&ADD [switch(1,not(t(%0)),Who is that?,strmatch(%0,%#),You always know when you come.,gte(words(%1),v(MAX)),You watch enough players already.,[u(KEEP,setunion(%1,%0))]You will be told when [name(%0)] comes and goes.)]
+&LIST
+  [u(#{core}/SCREEN,The players that you watch,iter(ulocal(#{core}/SORTED,%0),%r%b%b[u(#{core}/CELL,u(#{core}/PNAME,%i0),22)][ifelse(u(#{core}/ONLINE,%i0),connected,)],%b,@@),You watch nobody.,
+  u(#{core}/TIP,To be told when somebody comes,$watch <player>))]
+&ADD [switch(1,not(t(%0)),u(#{core}/WHO_IS),strmatch(%0,%#),You always know when you come.,gte(words(%1),v(MAX)),You watch enough players already.,[u(KEEP,setunion(%1,%0))]You will be told when [name(%0)] comes and goes.)]
 &REMOVE [ifelse(t(match(%1,%0)),[u(KEEP,setdiff(%1,%0))]You no longer watch [name(%0)].,You do not watch this player.)]
 &WATCHERS [trim(squish(iter(setdiff(lwho(),%0),ifelse(t(match(ulocal(MINE,%i0),%0)),%i0,))))]
 &ACONNECT @switch/now [and(u(#{core}/ONLINE,%#),lt(conn(%#),5),t(words(setr(0,ulocal(WATCHERS,%#)))))]=1,{@pemit/list %q0=[u(#{core}/DIM,%N is here.)]}
@@ -34,11 +36,10 @@
 &RATE [ifelse(gt(extract(%1,%2,1),0),fdiv(extract(%0,%2,1),extract(%1,%2,1)),0)]
 # %0 the title, %1 the counts, %2 the samples, %3 the unit
 &CHART
-  [ifelse(words(%2),[setq(1,iter(lnum(1,24),round(u(RATE,%1,%2,%i0),2)))][setq(2,max(0.01,lmax(%q1)))][u(#{core}/HEAD,%0)]
-  [iter(lnum(1,24),%r[rjust(dec(%i0),4)]h%b[u(#{core}/KEY,ljust(repeat(=,round(mul(50,fdiv(extract(%q1,%i0,1),%q2)),0)),50))]%b[u(UNIT,extract(%q1,%i0,1),%3)],%b,@@)][u(#{core}/FOOT)]
-  %rIt is [timefmt($H:$M)] in the game.,Nothing is known yet. Come back in some days.)]
+  [ifelse(words(%2),[setq(1,iter(lnum(1,24),round(u(RATE,%1,%2,%i0),2)))][setq(2,max(0.01,lmax(%q1)))][u(#{core}/SCREEN,%0,iter(lnum(1,24),%r[rjust(dec(%i0),4)]h%b[u(#{core}/KEY,ljust(repeat(=,round(mul(50,fdiv(extract(%q1,%i0,1),%q2)),0)),50))]%b[u(UNIT,extract(%q1,%i0,1),%3)],%b,@@),,
+  It is [timefmt($H:$M)] in the game.)],u(#{core}/SCREEN,%0,,Nothing is known yet. Come back in some days.))]
 &UNIT [switch(%1,players,[round(%0,1)],[round(mul(100,%0),0)]%%)]
-&ONE [ifelse(t(%0),[setq(5,get(me/DH_[u(#{core}/ID,%0)]))][ifelse(words(%q5),u(CHART,The usual hours of [name(%0)],%q5,v(SAMPLES),share),Nothing is known about the hours of [name(%0)].)],Who is that?)]
+&ONE [ifelse(t(%0),[setq(5,get(me/DH_[u(#{core}/ID,%0)]))][ifelse(words(%q5),u(CHART,The usual hours of [name(%0)],%q5,v(SAMPLES),share),Nothing is known about the hours of [name(%0)].)],u(#{core}/WHO_IS))]
 &HELP_WATCH $watch <player>
   be told when a player comes and goes
   $watch alone gives your list, $watch/off <player> shortens it.

@@ -62,5 +62,5 @@
 &DESC A door to [name(loc(me))]. It is [ifelse(u(#{doors}/IS_LOCKED,num(me)),locked,not locked)].
 &SUCC You open the door, and close it behind you.
 &OSUCC opens the door and goes out: [u(PHRASE_NAME)].
-&FAIL The door is locked. You can knock: $knock [name(me)]
+&FAIL The door is locked. You can knock: [u(#{core}/KEY,$knock [name(me)])]
 &OFAIL tries to open a door: [name(me)].

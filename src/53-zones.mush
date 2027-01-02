@@ -94,27 +94,26 @@
 # Where somebody serves: Moonbase Alpha (Commander), Eagle One (Pilot)
 &SERVICE/visual [itemize(trim(squish(iter(wildgrep(me,DM_*,*[u(ID,%0)]^*),[setq(5,#[before(after(%i0,_),_)])][name(%q5)] %([ulocal(NAME_OF_RANK,%q5,ulocal(DIRECT,%q5,%0))]%),%b,|),|),b,|),|)]
 # ---- What the players see
-&NONE [ifelse(strmatch(%0,here),This place is in no zone.,There is no zone "%0".)] Type: [u(#{core}/KEY,$zones)]
+&NONE [ifelse(strmatch(%0,here),This place is in no zone. [u(#{core}/TIP,To see them,$zones)],u(#{core}/NO_SUCH,zone,%0,$zones))]
 &LINK [clickable($zone [name(%0)],ansi([get(#{core}/COLOR_KEY)],name(%0)))]
 &ROOTS [setq(9,ulocal(OBJECTS,setdiff(v(ZONES),edit(lattr(me/DP_*),DP_,))))][ifelse(gt(words(%q9),1),u(#{core}/SORTED,%q9),%q9)]
 &TREE
-  [setq(3,ulocal(ZONE_OF,%l))][setq(9,ulocal(ROOTS))][u(#{core}/HEAD,Zones)][ifelse(words(%q9),iter(%q9,ulocal(BRANCH,%i0,2,%q3,get(#{core}/COLOR_KEY)),%b,@@),%r%b%bThere is no zone yet.)][u(#{core}/FOOT)]
+  [setq(3,ulocal(ZONE_OF,%l))][setq(9,ulocal(ROOTS))][u(#{core}/SCREEN,Zones,iter(%q9,ulocal(BRANCH,%i0,2,%q3,get(#{core}/COLOR_KEY)),%b,@@),There is no zone yet.,ifelse(words(%q9),u(#{core}/TIP,To see one,$zone <zone>),))]
 &BRANCH
   [setq(4,words(get(me/DM_[u(ID,%0)]),|))]%r[space(%1)][clickable($zone [name(%0)],ansi(%3,name(%0)))][switch(%q4,0,,1,%b%(1 member%),%b%(%q4 members%))][ifelse(strmatch(%0,%2),%b%b<- you are here,)]
   [iter(ulocal(CHILDREN,%0),ulocal(BRANCH,%i0,add(%1,3),%2,%3),%b,@@)]
-&LINE %r[u(#{core}/KEY,ljust(%b%b%0:,14))][wrap(%1,62,left,,,14)]
 &SHOW
   [ifelse(t(%0),[setq(3,ulocal(EVERYBODY,%0))][setq(4,ulocal(CHILDREN,%0))][setq(5,ulocal(LEADERS,%0))][setq(6,ulocal(TITLE_OF,%#,%0))]
-  [u(#{core}/HEAD,name(%0))][ifelse(t(ulocal(PARENT_OF,%0)),u(LINE,Inside,iter(rest(ulocal(ABOVE,%0)),name(%i0),%b,%,%b)),)]
-  [u(LINE,Led by,ifelse(words(%q5),u(#{core}/NAMES,%q5),nobody))]
-  [u(LINE,Members,[words(%q3)]%, [words(squish(iter(lwho(),ifelse(match(%q3,u(ID,%i0)),%i0,))))] connected)][ifelse(words(%q4),u(LINE,Zones,itemize(iter(%q4,name(%i0),%b,|),|)),)]
-  [u(LINE,You are,ifelse(strlen(%q6),%q6,not a member))][u(#{core}/FOOT)]%r[u(#{core}/KEY,$roster [name(%0)])] shows its members.,u(NONE,%1))]
+  [u(#{core}/SCREEN,name(%0),[ifelse(t(ulocal(PARENT_OF,%0)),u(#{core}/FIELD,Inside,iter(rest(ulocal(ABOVE,%0)),name(%i0),%b,%,%b)),)]
+  [u(#{core}/FIELD,Led by,ifelse(words(%q5),u(#{core}/NAMES,%q5),nobody))]
+  [u(#{core}/FIELD,Members,[words(%q3)]%, [words(squish(iter(lwho(),ifelse(match(%q3,u(ID,%i0)),%i0,))))] connected)][ifelse(words(%q4),u(#{core}/FIELD,Zones,itemize(iter(%q4,name(%i0),%b,|),|)),)]
+  [u(#{core}/FIELD,You are,ifelse(strlen(%q6),%q6,not a member))],,u(#{core}/TIP,To see its members,$roster [name(%0)]))],u(NONE,%1))]
 # Those who have the highest rank here, or in the nearest zone above
 &LEADERS [setq(7,ulocal(TOP,%0))][setq(9,ifelse(gt(%q7,0),ulocal(OBJECTS,iter(ulocal(OVER,%0,%q7),before(%i0,^))),))][setq(8,ulocal(PARENT_OF,%0))][ifelse(or(words(%q9),not(t(%q8))),%q9,ulocal(LEADERS,%q8))]
 &ROSTER
-  [ifelse(t(%0),[u(#{core}/HEAD,Members of [name(%0)])][ifelse(words(ulocal(EVERYBODY,%0)),[ulocal(OWN,%0)][iter(rest(ulocal(BELOW_IDS,u(ID,%0))),ifelse(strlen(get(me/DM_%i0)),ulocal(INSIDE,#[before(%i0,_)]),),%b,@@)],%r%b%bNobody yet.)][u(#{core}/FOOT)],u(NONE,%1))]
+  [ifelse(t(%0),u(#{core}/SCREEN,Members of [name(%0)],ifelse(words(ulocal(EVERYBODY,%0)),[ulocal(OWN,%0)][iter(rest(ulocal(BELOW_IDS,u(ID,%0))),ifelse(strlen(get(me/DM_%i0)),ulocal(INSIDE,#[before(%i0,_)]),),%b,@@)],),There is no member yet.),u(NONE,%1))]
 &OWN
-  [setq(3,ulocal(OVER,%0,0))][setq(4,ulocal(RANKS,%0))][setq(5,max(1,words(%q4,|)))][setq(6,lwho())][iter(extract(%q3,1,v(MAX_ROWS)),ulocal(PERSON,#[before(%i0,_)],extract(%q4,min(%q5,add(1,after(%i0,^))),1,|),%q6),%b,@@)]
+  [setq(3,ulocal(OVER,%0,0))][setq(4,ulocal(RANKS,%0))][setq(5,max(1,words(%q4,|)))][setq(6,lwho())][ifelse(words(%q3),u(#{core}/COLUMNS,[ljust(Name,22)]Rank),)][iter(extract(%q3,1,v(MAX_ROWS)),ulocal(PERSON,#[before(%i0,_)],extract(%q4,min(%q5,add(1,after(%i0,^))),1,|),%q6),%b,@@)]
   [ifelse(gt(words(%q3),v(MAX_ROWS)),%r%b%band [sub(words(%q3),v(MAX_ROWS))] others,)]
 &PERSON [ifelse(hastype(%0,PLAYER),%r%b%b[u(#{core}/CELL,u(#{core}/PNAME,%0),22)][ljust(ifelse(strlen(%1),%1,Member),32)][ifelse(match(%2,%0),connected,)],)]
 &INSIDE [setq(3,ulocal(OBJECTS,extract(ulocal(MEMBERS,%0),1,20)))][ifelse(words(%q3),%r%b%b[ulocal(LINK,%0)]: [u(#{core}/NAMES,%q3)][ifelse(gt(words(ulocal(MEMBERS,%0)),20),%b...,)],)]
@@ -122,55 +121,54 @@
 &EVERY 41 5 * * *
 &TICK think set(me,ZONES:[iter(ulocal(ALL),u(ID,%i0))])[iter(lattr(me/DP_*),ifelse(t(ulocal(PARENT_OF,#[before(after(%i0,_),_)])),,set(me,%i0:)),%b,@@)];@dolist/now [v(ZONES)]={think set(me,DM_##:[trim(squish(iter(get(me/DM_##),ifelse(t(u(#{core}/FROM_ID,before(%i0,^))),%i0,),|,|),|),b,|)])}
 &LIST_RANKS
-  [ifelse(t(%0),[setq(3,ulocal(RANKS,%0))][setq(4,ulocal(SCALE,%0))][ifelse(strlen(%q3),[u(#{core}/HEAD,Ranks of [name(%0)])]
-  [iter(%q3,%r[rjust(sub(inum(0),1),4)]. [u(#{core}/KEY,ljust(%i0,32))][ifelse(gte(sub(inum(0),1),ulocal(CHIEFS,%0)),manages the zone,)],|,@@)][u(#{core}/FOOT)]
-  [ifelse(strmatch(%q4,%0),,%rThey are those of [name(%q4)].)]%rYou are: [setq(5,ulocal(TITLE_OF,%#,%0))][ifelse(strlen(%q5),%q5,not a member)].,u(NO_RANKS,%0))],u(NONE,%1))]
-&NO_RANKS [name(%0)] has no ranks yet.[ifelse(ulocal(IS_STAFF,%#),%b[u(#{core}/KEY,$rank/names [name(%0)]=Visitor|Crew|Commander)] makes them.,)]
-&RANKS_OF_PLAYER [ifelse(t(%0),[setq(3,ulocal(SERVICE,%0))][name(%0)]: [ifelse(strlen(%q3),%q3,member of no zone)].,Who is that?)]
+  [ifelse(t(%0),[setq(3,ulocal(RANKS,%0))][setq(4,ulocal(SCALE,%0))][setq(5,ulocal(TITLE_OF,%#,%0))][ifelse(strlen(%q3),u(#{core}/SCREEN,Ranks of [name(%0)],
+  [iter(%q3,%r[rjust(sub(inum(0),1),4)]. [u(#{core}/KEY,ljust(%i0,32))][ifelse(gte(sub(inum(0),1),ulocal(CHIEFS,%0)),manages the zone,)],|,@@)],,
+  [ifelse(strmatch(%q4,%0),,They are those of [name(%q4)].%r)]You are: [ifelse(strlen(%q5),%q5,not a member)].),u(NO_RANKS,%0))],u(NONE,%1))]
+&NO_RANKS [name(%0)] has no ranks yet.[ifelse(ulocal(IS_STAFF,%#),%b[u(#{core}/TIP,To make them,$rank/names [name(%0)]=Visitor|Crew|Commander)],)]
+&RANKS_OF_PLAYER [ifelse(t(%0),[setq(3,ulocal(SERVICE,%0))][name(%0)]: [ifelse(strlen(%q3),%q3,member of no zone)].,u(#{core}/WHO_IS))]
 # ---- What the staff does
 &BAD_NAME ^[^A-Za-z]|[^-A-Za-z0-9 .']
-&STAFF_ONLY Only the staff can do that.
 &CREATE
-  [setq(3,trim(left(stripansi(%0),40)))][switch(1,not(ulocal(IS_STAFF,%#)),v(STAFF_ONLY),not(strlen(%q3)),Which name?,regmatch(%q3,v(BAD_NAME)),A name begins with a letter%, and has only letters%, numbers%, spaces%, dots%, dashes and apostrophes.,
+  [setq(3,trim(left(stripansi(%0),40)))][switch(1,not(ulocal(IS_STAFF,%#)),u(#{core}/NOT_STAFF),not(strlen(%q3)),Which name?,regmatch(%q3,v(BAD_NAME)),A name begins with a letter%, and has only letters%, numbers%, spaces%, dots%, dashes and apostrophes.,
   strmatch(%q3,here),This name means the zone where you are.,t(match(iter(ulocal(ALL),name(%i0),%b,|),%q3,|)),This zone exists.,gte(words(v(ZONES)),v(MAX)),There are too many zones.,
   [setq(4,create(%q3,10,t))][ifelse(t(%q4),[set(me,ZONES:[trim([v(ZONES)] [u(ID,%q4)])])]Zone created: [name(%q4)]%, number %q4. For each of its rooms: [u(#{core}/KEY,@chzone here=%q4)],The zone cannot be made: %q4)])]
 &PUT_IN
-  [setq(3,strmatch(trim(%3),nowhere))][switch(1,not(ulocal(IS_STAFF,%#)),v(STAFF_ONLY),not(t(%0)),u(NONE,%1),and(not(%q3),not(t(%2))),u(NONE,%3),and(not(%q3),t(match(ulocal(BELOW,%0),%2))),A zone cannot be inside itself.,
+  [setq(3,strmatch(trim(%3),nowhere))][switch(1,not(ulocal(IS_STAFF,%#)),u(#{core}/NOT_STAFF),not(t(%0)),u(NONE,%1),and(not(%q3),not(t(%2))),u(NONE,%3),and(not(%q3),t(match(ulocal(BELOW,%0),%2))),A zone cannot be inside itself.,
   gt(add(words(ulocal(ABOVE,%2)),ulocal(DEPTH,%0)),10),There would be too many levels.,
   [set(me,DP_[u(ID,%0)]:[ifelse(%q3,,u(ID,%2))])][name(%0)] is now [ifelse(%q3,in no other zone,inside [name(%2)])].)]
 &DEPTH [add(1,lmax(0 [iter(ulocal(CHILDREN,%0),ulocal(DEPTH,%i0))]))]
 # q1 is then the object to destroy
 &DELETE
-  [switch(1,not(ulocal(IS_STAFF,%#)),v(STAFF_ONLY),not(t(%0)),u(NONE,%1),t(words(ulocal(CHILDREN,%0))),There are zones inside: move or delete them before.,
+  [switch(1,not(ulocal(IS_STAFF,%#)),u(#{core}/NOT_STAFF),not(t(%0)),u(NONE,%1),t(words(ulocal(CHILDREN,%0))),There are zones inside: move or delete them before.,
   [setq(3,u(ID,%0))][set(me,ZONES:[trim(remove(v(ZONES),%q3))])][iter(DP DN DC DM,set(me,%i0_%q3:),%b,@@)]Zone deleted: [name(%0)]. Its rooms are still there.[setq(1,%0)])]
 &CLEAN_NAMES [setq(5,)][iter(%0,[setq(4,left(trim(%i0),30))][ifelse(and(strlen(%q4),not(t(match(%q5,%q4,|)))),setq(5,%q5[ifelse(strlen(%q5),|,)]%q4),)],|,@@)]%q5
 &SET_NAMES
   [setq(3,ulocal(CLEAN_NAMES,stripansi(%2)))][setq(4,strmatch(trim(%2),above))]
-  [switch(1,not(ulocal(IS_STAFF,%#)),v(STAFF_ONLY),not(t(%0)),u(NONE,%1),%q4,[set(me,DN_[u(ID,%0)]:)][set(me,DC_[u(ID,%0)]:)][name(%0)] now has the ranks of the zone above it.,
+  [switch(1,not(ulocal(IS_STAFF,%#)),u(#{core}/NOT_STAFF),not(t(%0)),u(NONE,%1),%q4,[set(me,DN_[u(ID,%0)]:)][set(me,DC_[u(ID,%0)]:)][name(%0)] now has the ranks of the zone above it.,
   lt(words(%q3,|),2),There must be two ranks at least.,gt(words(%q3,|),v(MAX_RANKS)),There are too many ranks.,
   [set(me,DN_[u(ID,%0)]:%q3)][set(me,DC_[u(ID,%0)]:)]The ranks of [name(%0)] are now%, from the lowest: [edit(%q3,|,%,%b)].)]
 &SET_CHIEFS
-  [setq(3,ifelse(t(%0),ulocal(NUMBER,%0,%2),))][switch(1,not(ulocal(IS_STAFF,%#)),v(STAFF_ONLY),not(t(%0)),u(NONE,%1),not(strmatch(ulocal(SCALE,%0),%0)),This zone does not have its own ranks.,not(strlen(%q3)),u(BAD_RANK,%0),
+  [setq(3,ifelse(t(%0),ulocal(NUMBER,%0,%2),))][switch(1,not(ulocal(IS_STAFF,%#)),u(#{core}/NOT_STAFF),not(t(%0)),u(NONE,%1),not(strmatch(ulocal(SCALE,%0),%0)),This zone does not have its own ranks.,not(strlen(%q3)),u(BAD_RANK,%0),
   eq(%q3,0),Everybody has the lowest rank: choose a higher one.,[set(me,DC_[u(ID,%0)]:%q3)]In [name(%0)]%, the members are now managed from the rank: [ulocal(NAME_OF_RANK,%0,%q3)].)]
 # ---- What those who manage a zone do
-&BAD_RANK There is no such rank. The ranks are: [edit(ulocal(RANKS,%0),|,%,%b)].
+&BAD_RANK There is no such rank here. They are: [edit(ulocal(RANKS,%0),|,%,%b)].
 &NOT_MANAGER You do not manage [name(%0)].
 &STORE [set(me,DM_[u(ID,%0)]:[u(#{core}/PUT,get(me/DM_[u(ID,%0)]),u(ID,%1),%2)])]
 &TELL [ifelse(strmatch(%0,%#),,pemit(%0,%1))]
 &ADD
   [setq(5,ifelse(t(%0),ulocal(POWER,%0,%#),))]
-  [switch(1,not(t(%0)),u(NONE,%1),not(ulocal(MANAGES,%0,%q5)),u(NOT_MANAGER,%0),not(t(%2)),Who is that?,gte(ulocal(DIRECT,%0,%2),0),[name(%2)] is already a member.,gte(words(ulocal(MEMBERS,%0)),200),There are too many members.,
+  [switch(1,not(t(%0)),u(NONE,%1),not(ulocal(MANAGES,%0,%q5)),u(NOT_MANAGER,%0),not(t(%2)),u(#{core}/WHO_IS),gte(ulocal(DIRECT,%0,%2),0),[name(%2)] is already a member.,gte(words(ulocal(MEMBERS,%0)),200),There are too many members.,
   [u(STORE,%0,%2,0)][u(TELL,%2,%N makes you a member of [name(%0)]: [ulocal(NAME_OF_RANK,%0,0)].)][name(%2)] is now a member of [name(%0)]: [ulocal(NAME_OF_RANK,%0,0)].)]
 # Everybody can leave, except those who have the highest rank: there would be nobody to give it
 &REMOVE
-  [setq(5,ifelse(t(%0),ulocal(POWER,%0,%#),))][setq(3,ifelse(and(t(%0),t(%2)),ulocal(DIRECT,%0,%2),-1))][switch(1,not(t(%0)),u(NONE,%1),not(t(%2)),Who is that?,not(or(strmatch(%2,%#),ulocal(MANAGES,%0,%q5))),u(NOT_MANAGER,%0),
+  [setq(5,ifelse(t(%0),ulocal(POWER,%0,%#),))][setq(3,ifelse(and(t(%0),t(%2)),ulocal(DIRECT,%0,%2),-1))][switch(1,not(t(%0)),u(NONE,%1),not(t(%2)),u(#{core}/WHO_IS),not(or(strmatch(%2,%#),ulocal(MANAGES,%0,%q5))),u(NOT_MANAGER,%0),
   lt(%q3,0),[name(%2)] is not a member.,and(strmatch(%2,%#),u(KEEPS_TOP,%0,%q3)),v(KEEP_TOP),not(or(strmatch(%2,%#),ulocal(OUTRANKS,%q5,%q3))),You do not have a higher rank than [name(%2)].,
   [u(STORE,%0,%2,)][u(TELL,%2,%N removes you from the members of [name(%0)].)][name(%2)] is no longer a member of [name(%0)].)]
 &KEEPS_TOP [and(gt(ulocal(TOP,%0),0),eq(%1,ulocal(TOP,%0)),not(ulocal(IS_STAFF,%#)))]
 &KEEP_TOP You cannot give up the highest rank. Give it to somebody%, who can then change yours.
 &GIVE
   [setq(5,ifelse(t(%0),ulocal(POWER,%0,%#),))][setq(3,ifelse(and(t(%0),t(%2)),ulocal(DIRECT,%0,%2),-1))][setq(4,ifelse(t(%0),ulocal(NUMBER,%0,%3),))]
-  [switch(1,not(t(%0)),u(NONE,%1),not(strlen(ulocal(RANKS,%0))),u(NO_RANKS,%0),not(ulocal(MANAGES,%0,%q5)),u(NOT_MANAGER,%0),not(t(%2)),Who is that?,not(strlen(%q4)),u(BAD_RANK,%0),
+  [switch(1,not(t(%0)),u(NONE,%1),not(strlen(ulocal(RANKS,%0))),u(NO_RANKS,%0),not(ulocal(MANAGES,%0,%q5)),u(NOT_MANAGER,%0),not(t(%2)),u(#{core}/WHO_IS),not(strlen(%q4)),u(BAD_RANK,%0),
   lt(%q3,0),[name(%2)] is not a member of [name(%0)]. First: [u(#{core}/KEY,$roster/add [name(%0)]=[name(%2)])],
   and(strmatch(%2,%#),lt(%q4,%q3),u(KEEPS_TOP,%0,%q3)),v(KEEP_TOP),
   not(or(strmatch(%2,%#),ulocal(OUTRANKS,%q5,%q3))),You do not have a higher rank than [name(%2)].,

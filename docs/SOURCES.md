@@ -32,3 +32,33 @@
 - **Do not do again what the server does.** Look in `help commands list` and `help function list` first.
 - A command begins with `$`, and has a page in `$help` and a scene in the tests.
 - The registers `%q0` to `%q9` are shared by the functions called with `u()`. Use `ulocal()` if you need yours after the call.
+
+## The Look
+
+All the systems must look like one program. The library, `10-core.mush`, draws the screens and has the sentences that come back. `build.py check` refuses a system that does it by itself, and the scene "the same look" of the tests measures the lists.
+
+| To show | Use | Result |
+|---|---|---|
+| A list, or a page | `u(#{core}/SCREEN,<title>,<lines>,<text if there is none>,<advice>)` | The title, the lines, the closing line, then the advice |
+| The names of the columns | `u(#{core}/COLUMNS,<text>)` | `  Name                  Rank` |
+| A label and its value | `u(#{core}/FIELD,<label>,<value>)` | `  Plan:       I look for a crew.` |
+| An advice | `u(#{core}/TIP,<To do this>,<command>)` | `To see one: $group <group>` |
+| A command in a sentence | `u(#{core}/KEY,<command>)` | The command, in the color of the commands |
+| Something that does not exist | `u(#{core}/NO_SUCH,<what>,<name>,<command of the list>)` | `There is no group "x". To see them: $groups` |
+| A refusal | `u(#{core}/NOT_YOURS)`, `u(#{core}/NOT_STAFF)`, `u(#{core}/WHO_IS)` | `This room is not yours.` |
+
+```
+--=[ Groups ]=----------------------------------------------------------------
+  Name                  Title                                 Members
+  eagles                Pilots                                      1
+------------------------------------------------------------------------------
+To see one: $group <group>
+```
+
+- A line of a screen has at most 78 characters. Each line of a list begins with `%r` and two spaces. A mark, such as `*`, takes the place of these spaces.
+- A list with several columns has their names. When the order counts, its lines have numbers: `  1. `.
+- The text of a page of help, or of a group, has no margin.
+- A list is a screen, even when it is empty. An answer of one line is a sentence, without a frame.
+- A change is confirmed by what it is, what was done, and its name: `Place added: bench, with 1 seat.`
+- An advice begins with what one wants to do, never with "Type" or "See".
+- A command that needs more, typed alone, tells how to use it. Add it to `C_ALONE` of `20-help.mush` if nothing else answers.

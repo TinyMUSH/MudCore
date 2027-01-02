@@ -9,17 +9,21 @@
 &TITLE Help
 &C_HELP $$help:@pemit %#=[u(INDEX)]
 &C_TOPIC $$help *:@pemit %#=[ifelse(or(strmatch(%0,here),strmatch(%0,room)),u(LOCAL,%l),u(TOPIC,u(#{core}/WORD,%0),%0,%l))]
+# A command of the lists that needs a name or a text, typed without it. The tests check that none is missing
+&C_ALONE/regexp $^\$(last|place|join|tt|place/add|view/set|detail|mutter|shout|go|path/add|knock|lock|unlock|keys|group|gwho|group/add|group/create|group/join|roster/add|rank|zone/create|comment|ooc/mark|staff/add)$:@pemit %#=[u(ALONE,$%1)]
+&ALONE [setq(0,first(ulocal(LABELLED,%0)))][ifelse(strlen(%q0),[setq(1,extract(get(%q0),1,1,|))][setq(2,u(#{core}/KEY,%q1))]This command needs more: %q2,This command needs more.)]%r[u(#{core}/TIP,To read about it,$help %0)]
 # How the lists call a page: by its command, "$group/add", or by its name when it is not about a command that begins with $
 &LABEL [ifelse(strmatch(%0,$*),trim(before(extract(%0,1,1,|),<)),lcstr(edit(after(%1,_),_,%b)))]
 &LINK [clickable($help [lcstr(edit(after(%0,_),_,%b))],u(LABEL,get(%1/%0),%0))]
 &INDEX
-  [u(#{core}/HEAD,The commands of [config(mush_name)])]
-  [iter(ulocal(COMMON,%l),u(LINE,%i0,get(%i0/COMMON_PAGES)),%b,@@)][iter(get(#{core}/SYSTEMS),u(LINE,%i0,get(%i0/TITLE)),%b,@@)]
-  [u(#{core}/FOOT)]%rType a command as it is written here%, with its $ when it has one.
-  %rHow to use one: [u(#{core}/KEY,$help <command>)]%, for example [u(#{core}/KEY,$help $who)].
-  %rThe place where you are: [u(#{core}/KEY,$help here)]. Something that you see: [u(#{core}/KEY,$help <thing>)].
-  %rThe commands of the server%, such as look and say%, have their manual: [u(#{core}/KEY,help)]
-&LINE %r[u(#{core}/KEY,ljust(left(%1,23),24))][wrap(iter(lattr(%0/HELP_*),u(LINK,%i0,%0),%b,%,%b),54,left,,,24)]
+  [u(#{core}/SCREEN,The commands of [config(mush_name)],
+  [iter(ulocal(COMMON,%l),u(LINE,%i0,get(%i0/COMMON_PAGES)),%b,@@)][iter(get(#{core}/SYSTEMS),u(LINE,%i0,get(%i0/TITLE)),%b,@@)],,
+  Type a command as it is written here%, with its $ when it has one.
+  %r[u(#{core}/TIP,To know how to use one,$help <command>)]%, for example [u(#{core}/KEY,$help $who)]
+  %r[u(#{core}/TIP,To see what the place where you are has,$help here)]
+  %r[u(#{core}/TIP,To use something that you see,$help <thing>)]
+  %r[u(#{core}/TIP,To read about look%, say%, and all those of the server,help)])]
+&LINE %r%b%b[u(#{core}/KEY,ljust(left(%1,23),24))][wrap(iter(lattr(%0/HELP_*),u(LINK,%i0,%0),%b,%,%b),52,left,,,26)]
 # A parent of rooms can have commands that are the same everywhere: with COMMON_PAGES, their title, they go to the index
 &IS_COMMON [hasattr(%0,COMMON_PAGES)]
 &COMMON [filter(IS_COMMON,ulocal(#{core}/PARENTS,%0))]
@@ -38,30 +42,29 @@
 &HAS_HELP [or(t(strlen(get(%0/HELP))),t(lattr(%0/HELP_*)))]
 # How to use a thing: its attribute HELP, then its pages
 &SHOW_THING
-  [setq(4,get(%0/HELP))][setq(3,lattr(%0/HELP_*))][u(#{core}/HEAD,name(%0))][ifelse(strlen(%q4),iter(%q4,%r[wrap(%i0,78)],|,@@),)]
-  [iter(%q3,[setq(4,get(%0/%i0))][ifelse(strmatch(%q4,*|*),%r[u(ROW,%q4)],)],%b,@@)][u(#{core}/FOOT)]
+  [setq(4,get(%0/HELP))][setq(3,lattr(%0/HELP_*))][u(#{core}/SCREEN,name(%0),[ifelse(strlen(%q4),iter(%q4,%r[wrap(%i0,78)],|,@@),)]
+  [iter(%q3,[setq(4,get(%0/%i0))][ifelse(strmatch(%q4,*|*),%r[u(ROW,%q4)],)],%b,@@)])]
 &TOPIC
   [setq(0,ulocal(FOUND,%0,%1,%2))][setq(2,ifelse(words(%q0),,ulocal(THING,%2,%1)))]
   [ifelse(and(t(%q2),ulocal(HAS_HELP,%q2)),ulocal(SHOW_THING,%q2),u(PAGES,%0,%1,%2,%q2))]
 &FOUND [setq(0,trim(squish(u(ALL,%0) [ulocal(LOCAL_PAGES,%2,%0)])))][ifelse(words(%q0),%q0,ulocal(LABELLED,%1))]
 &PAGES
   [setq(0,ulocal(FOUND,%0,%1,%2))][ifelse(words(%q0),,setq(0,ulocal(LOCAL_PAGES,%2,%0*)))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,%0*)))))][ifelse(words(%q0),,setq(0,trim(squish(u(ALL,*%0*)))))][ifelse(words(%q0),,setq(0,ulocal(SPEAK_OF,%1)))]
-  [switch(words(%q0),0,[ifelse(t(%3),Nobody has written how to use this: [name(%3)].[ifelse(controls(%#,%3),%b[u(#{core}/KEY,&HELP [name(%3)]=<text>)] writes it%, and [u(#{core}/KEY,@set [name(%3)]/HELP=visual)] lets everybody read it.,)],There is no page about "%1".)] Type $help for the list.,
+  [switch(words(%q0),0,[ifelse(t(%3),Nobody has written how to use this: [name(%3)].[ifelse(controls(%#,%3),%b[u(#{core}/KEY,&HELP [name(%3)]=<text>)] writes it%, and [u(#{core}/KEY,@set [name(%3)]/HELP=visual)] lets everybody read it.,)],There is no page about "%1".)] [u(#{core}/TIP,To see the list,$help)],
   1,u(PAGE,get(%q0),after(%q0,/)),
-  u(#{core}/HEAD,Several pages)[iter(%q0,%r[u(ROW,get(%i0))],%b,@@)])]
+  u(#{core}/SCREEN,Several pages,iter(%q0,%r[u(ROW,get(%i0))],%b,@@),,u(#{core}/TIP,To read one,$help <command>)))]
 # In a page, ¦ is a bar that must be shown
 &PAGE
-  [u(#{core}/HEAD,Help: [u(LABEL,%0,%1)])]%r[u(#{core}/KEY,extract(%0,1,1,|))]%r%b%b[extract(%0,2,1,|)]
-  [ifelse(gt(words(%0,|),2),%r[iter(extract(%0,3,99,|),%r[wrap(edit(%i0,¦,|),78)],|,@@)],)]
-  [u(#{core}/FOOT)]
-&ROW %b%b[u(#{core}/KEY,ljust(extract(%0,1,1,|),32))] [extract(%0,2,1,|)]
+  [u(#{core}/SCREEN,Help: [u(LABEL,%0,%1)],%r[u(#{core}/KEY,extract(%0,1,1,|))]%r%b%b[extract(%0,2,1,|)]
+  [ifelse(gt(words(%0,|),2),%r[iter(extract(%0,3,99,|),%r[wrap(edit(%i0,¦,|),78)],|,@@)],)])]
+&ROW %b%b[u(#{core}/KEY,ljust(extract(%0,1,1,|),30))] [extract(%0,2,1,|)]
 # The help of a place: of the room, of its parent, and of what is inside
 &HAS_PAGES [t(lattr(%0/HELP_*))]
 &PLACES [trim(squish(filter(HAS_PAGES,%0 [ulocal(#{core}/PARENTS,%0)]) [filter(HAS_PAGES,ulocal(#{core}/CONTENTS,%0))]))]
 &LOCAL_PAGES [trim(squish(iter(ulocal(PLACES,%0),iter(lattr(%i0/HELP_%1),%i1/%i0))))]
 &LOCAL
-  [setq(0,setdiff(ulocal(PLACES,%0),ulocal(COMMON,%0)))][u(#{core}/HEAD,name(%0))]
-  [ifelse(words(%q0),iter(%q0,%r[u(#{core}/DIM,name(%i0))][iter(lattr(%i0/HELP_*),%r[u(ROW,get(%i1/%i0))],%b,@@)],%b,@@),%r%b%bNo special command here.)]
+  [setq(0,setdiff(ulocal(PLACES,%0),ulocal(COMMON,%0)))][u(#{core}/SCREEN,Commands here: [name(%0)],
+  iter(%q0,[ifelse(strmatch(%i0,%0),,%r[u(#{core}/DIM,name(%i0))])][iter(lattr(%i0/HELP_*),%r[u(ROW,get(%i1/%i0))],%b,@@)],%b,@@),This place has no command of its own.,u(#{core}/TIP,To see all the others,$help))]
 &HELP_HELP $help <name>
   read a page about the commands of this game
   $help alone gives the list. The first letters of a name are enough, and a command works too: $help $who.

@@ -21,32 +21,32 @@
 &ADISCONNECT @switch/now [or(not(hastype(%#,PLAYER)),hasflag(%#,DARK),hasflag(%#,CONNECTED))]=0,{think set(me,DL_[u(#{core}/ID,%#)]:[secs()])}
 &PLACE [setq(0,loc(%0))][ifelse(and(findable(%#,%0),t(%q0)),name(%q0),-)]
 &WHO
-  [u(#{core}/HEAD,%1)]%r[u(#{core}/DIM,[ljust(Name,21)][rjust(On for,8)][rjust(Idle,8)]%b%b%bPlace)]
-  [iter(ulocal(#{core}/SORTED,%0),%r[u(ROW,%i0)],%b,@@)][u(#{core}/FOOT)]
-  %r[words(%0)] [ifelse(eq(words(%0),1),player,players)] connected.
+  [u(#{core}/SCREEN,%1,ifelse(words(%0),[u(#{core}/COLUMNS,[ljust(Name,21)][rjust(On for,8)][rjust(Idle,8)]%b%b%bPlace)]
+  [iter(ulocal(#{core}/SORTED,%0),%r%b%b[u(ROW,%i0)],%b,@@)],),Nobody is connected with such a name.,
+  [words(%0)] [ifelse(eq(words(%0),1),player,players)] connected.)]
 &ROW
   [clickable($finger [name(%0)],u(#{core}/CELL,u(#{core}/PNAME,%0),21))][rjust(u(#{core}/DUR,conn(%0)),8)]
-  [rjust(u(#{core}/DUR,idle(%0)),8)]%b%b%b[u(#{core}/CELL,ulocal(PLACE,%0),37)]
+  [rjust(u(#{core}/DUR,idle(%0)),8)]%b%b%b[left(ulocal(PLACE,%0),36)]
 &WHERE
   [setq(1,trim(squish(iter(lwho(),ifelse(findable(%#,%i0),%i0,)))))][setq(2,setunion(iter(%q1,loc(%i0)),))]
-  [u(#{core}/HEAD,Where is everybody)]
-  [iter(%q2,%r[ansi(get(#{core}/COLOR_KEY),u(#{core}/CELL,[name(%i0)][ulocal(#{stage}/TAG,%i0)],34))]%b[iter(ulocal(#{core}/SORTED,trim(squish(iter(%q1,ifelse(strmatch(loc(%i0),%i1),%i0,))))),[u(#{core}/PNAME,%i0)][ulocal(#{scenes}/TAG,%i0)],%b,%,%b)],%b,@@)]
-  [setq(3,setdiff(lwho(),%q1))][ifelse(words(%q3),%r[ljust(Somewhere,35)][u(#{core}/NAMES,%q3)],)][u(#{core}/FOOT)]
-&WHERE_ONE [switch(%0,#-*,Who is that?,[u(#{core}/PNAME,%0)] [ifelse(u(#{core}/ONLINE,%0),[switch(ulocal(PLACE,%0),-,does not say where,is in: [ulocal(PLACE,%0)])].,is not connected.)])]
+  [u(#{core}/SCREEN,Where is everybody,[u(#{core}/COLUMNS,[ljust(Place,33)]Players)]
+  [iter(%q2,%r%b%b[u(#{core}/KEY,u(#{core}/CELL,[name(%i0)][ulocal(#{stage}/TAG,%i0)],32))]%b[wrap(iter(ulocal(#{core}/SORTED,trim(squish(iter(%q1,ifelse(strmatch(loc(%i0),%i1),%i0,))))),[u(#{core}/PNAME,%i0)][ulocal(#{scenes}/TAG,%i0)],%b,%,%b),43,left,,,35)],%b,@@)]
+  [setq(3,setdiff(lwho(),%q1))][ifelse(words(%q3),%r%b%b[ljust(Somewhere,33)][wrap(u(#{core}/NAMES,%q3),43,left,,,35)],)])]
+&WHERE_ONE [switch(%0,#-*,u(#{core}/WHO_IS),[u(#{core}/PNAME,%0)] [ifelse(u(#{core}/ONLINE,%0),[switch(ulocal(PLACE,%0),-,does not say where,is in: [ulocal(PLACE,%0)])].,is not connected.)])]
 &FIELD [grab(v(FIELDS),[u(#{core}/WORD,%0)]*)]
 &SEEN
   [setq(0,get(me/DL_[u(#{core}/ID,%0)]))]
   [ifelse(u(#{core}/ONLINE,%0),Connected for [u(#{core}/DUR,conn(%0))]%, idle [u(#{core}/DUR,idle(%0))],
   ifelse(strlen(%q0),Last seen [u(#{core}/DATE,%q0)]%, [u(#{core}/DUR,sub(secs(),%q0))] ago,Not connected))]
-&LAST_SEEN [switch(%0,#-*,Who is that?,[u(#{core}/PNAME,%0)]: [ulocal(SEEN,%0)].)]
+&LAST_SEEN [switch(%0,#-*,u(#{core}/WHO_IS),[u(#{core}/PNAME,%0)]: [ulocal(SEEN,%0)].)]
 &FINGER
-  [switch(%0,#-*,Who is that?,[setq(1,u(#{core}/ID,%0))][u(#{core}/HEAD,name(%0))]%r%b%b[ulocal(SEEN,%0)].
-  [setq(2,ulocal(#{zones}/SERVICE,%0))][ifelse(strlen(%q2),%r[u(#{core}/KEY,ljust(%b%bServes in:,14))][wrap(%q2,62,left,,,14)],)]
-  [iter(v(FIELDS),ifelse(hasattr(me,DP_%q1_%i0),%r[u(#{core}/KEY,ljust(%b%b%i0:,14))][wrap(get(me/DP_%q1_%i0),62,left,,,14)],),%b,@@)]
-  [u(#{core}/FOOT)][ifelse(strmatch(%0,%#),%rTo tell more: $finger/set plan=I look for a crew.,)])]
+  [switch(%0,#-*,u(#{core}/WHO_IS),[setq(1,u(#{core}/ID,%0))][u(#{core}/SCREEN,name(%0),%r%b%b[ulocal(SEEN,%0)].
+  [setq(2,ulocal(#{zones}/SERVICE,%0))][ifelse(strlen(%q2),u(#{core}/FIELD,Serves in,%q2),)]
+  [iter(v(FIELDS),ifelse(hasattr(me,DP_%q1_%i0),u(#{core}/FIELD,%i0,get(me/DP_%q1_%i0)),),%b,@@)],,
+  ifelse(strmatch(%0,%#),u(#{core}/TIP,To tell more,$finger/set plan=I look for a crew.),))])]
 &SET
-  [ifelse(%0,set(me,DP_[u(#{core}/ID,%#)]_%0:[left(%2,1000)])[ifelse(strlen(%2),%0: %2,%0: nothing.)],
-  There is no "%1" here. You can tell: [itemize(v(FIELDS))].)]
+  [ifelse(%0,set(me,DP_[u(#{core}/ID,%#)]_%0:[left(%2,1000)])[ifelse(strlen(%2),Field saved: %0.,Field removed: %0.)],
+  [u(#{core}/NO_SUCH,field,%1)] You can tell: [itemize(v(FIELDS))].)]
 &HELP_WHO $who
   who is connected, for how long, and where
   $who <name>: only the names that begin with these letters. The place of somebody who has the flag UNFINDABLE is not shown.

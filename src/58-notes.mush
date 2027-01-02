@@ -11,21 +11,22 @@
 &C_COMMENT $$comment *:@pemit %#=[u(ADD,%l,%0)]
 &C_LIST $$comments:@pemit %#=[u(SHOW,%l)]
 &C_ALL $$comments/all:@pemit %#=[u(ALL_ROOMS)]
-&C_CLEAR $$comments/clear:@pemit %#=[ifelse(u(#{core}/OWNS,%#,%l),[set(me,DC_[u(#{core}/ID,%l)]:)]The comments of this room are gone.,This room is not yours.)]
+&C_CLEAR $$comments/clear:@pemit %#=[ifelse(u(#{core}/OWNS,%#,%l),[set(me,DC_[u(#{core}/ID,%l)]:)]Comments deleted: [name(%l)].,u(#{core}/NOT_YOURS))]
 &ALL [get(me/DC_[u(#{core}/ID,%0)])]
 &MINE [setq(8,u(#{core}/ID,%#))][words(graball(%0,%q8^*,|,|),|)]
 &ADD
   [setq(1,ulocal(ALL,%0))][switch(1,gte(ulocal(MINE,%q1),5),You already left five comments here. The builder will read them.,gte(words(%q1,|),v(MAX)),There are too many comments here already.,gt(strlen(%q1),6500),There are too many comments here already.,
   [set(me,DC_[u(#{core}/ID,%0)]:%q1[ifelse(strlen(%q1),|,)][u(#{core}/ID,%#)]^[secs()]^[left(u(#{core}/CLEAN,%1),600)])]
-  [ifelse(and(u(#{core}/ONLINE,owner(%0)),not(strmatch(owner(%0),%#))),pemit(owner(%0),u(#{core}/DIM,%N left a comment about [name(%0)]: $comments/all)),)]Thank you. The builder of this place will read it.)]
+  [ifelse(and(u(#{core}/ONLINE,owner(%0)),not(strmatch(owner(%0),%#))),pemit(owner(%0),[u(#{core}/DIM,%N left a comment about [name(%0)].)] [u(#{core}/TIP,To see the rooms,$comments/all)]),)]Thank you. The builder of this place will read it.)]
 &AUTHOR [setq(7,u(#{core}/FROM_ID,%0))][ifelse(t(%q7),name(%q7),Somebody)]
 &SHOW
-  [setq(1,ulocal(ALL,%0))][switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(strlen(%q1)),There is no comment about this room.,
-  [u(#{core}/HEAD,Comments: [name(%0)])][iter(%q1,%r[u(#{core}/KEY,ulocal(AUTHOR,before(%i0,^)))]%, [u(#{core}/DATE,before(after(%i0,^),^))]:%r%b%b[wrap(after(after(%i0,^),^),74,left,,,2)],|,@@)][u(#{core}/FOOT)]%rTo forget them: $comments/clear)]
+  [setq(1,ulocal(ALL,%0))][switch(1,not(u(#{core}/OWNS,%#,%0)),u(#{core}/NOT_YOURS),
+  u(#{core}/SCREEN,Comments: [name(%0)],iter(%q1,%r%b%b[u(#{core}/KEY,ulocal(AUTHOR,before(%i0,^)))]%, [u(#{core}/DATE,before(after(%i0,^),^))]:%r%b%b%b%b[wrap(after(after(%i0,^),^),72,left,,,4)],|,@@),There is no comment about this room.,
+  ifelse(strlen(%q1),u(#{core}/TIP,To forget them,$comments/clear),)))]
 &ROOM_OF [u(#{core}/FROM_ID,after(%0,_))]
 &ALL_ROOMS
   [setq(1,trim(squish(iter(lattr(me/DC_*),[setq(2,ulocal(ROOM_OF,%i0))][ifelse(and(t(%q2),u(#{core}/OWNS,%#,%q2)),%q2,)]))))]
-  [ifelse(words(%q1),[u(#{core}/HEAD,Rooms with comments)][iter(%q1,%r%b%b[ljust(name(%i0),40)] [words(ulocal(ALL,%i0),|)] - %i0,%b,@@)][u(#{core}/FOOT)],There is no comment about your rooms.)]
+  [u(#{core}/SCREEN,Rooms with comments,ifelse(words(%q1),[u(#{core}/COLUMNS,[ljust(Room,40)][rjust(Comments,8)]%b%bNumber)][iter(%q1,%r%b%b[u(#{core}/CELL,name(%i0),40)][rjust(words(ulocal(ALL,%i0),|),8)]%b%b%i0,%b,@@)],),There is no comment about your rooms.)]
 &HELP_COMMENT $comment <text>
   tell the builder of this room what you think, or what is wrong
 &HELP_COMMENTS $comments

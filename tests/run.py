@@ -121,10 +121,10 @@ def scenes(wizard, port, number):
     yield "people"
     joe.see("$who", "Joe", "Ann", r"\d players connected")
     joe.see("$who a", "Ann", no=[r"\nJoe"])
-    joe.see("$finger/set plan=I look, for; [add(1,1)] crews", r"Plan: I look, for; 2 crews")
+    joe.see("$finger/set plan=I look, for; [add(1,1)] crews", r"Field saved: Plan\.")
     ann.see("$finger joe", "Connected for", "2 crews")
     joe.see("$finger/set secret=x", "There is no")
-    joe.see("$finger/clear plan", "Plan: nothing")
+    joe.see("$finger/clear plan", r"Field removed: Plan\.")
     ann.see("$finger joe", "Connected for", no=["crews"])
     ann.see("$last wizard", "Wizard: Connected")
     ann.see("$where joe", "Joe is in")
@@ -140,7 +140,7 @@ def scenes(wizard, port, number):
 
     yield "help of a place"
     joe.command("&HELP_TAP here=tap|open the tap")
-    ann.see("$help here", "No special command")
+    ann.see("$help here", "no command of its own")
     joe.command("@set here/HELP_TAP=visual")
     ann.see("$help here", "open the tap")
     ann.see("$help tap", "open the tap")
@@ -184,10 +184,10 @@ def scenes(wizard, port, number):
     joe.command("&EXITS_AS here=")
 
     yield "places"
-    joe.see("$places", "no special place")
+    joe.see("$places", "no place to sit here")
     ann.see("$place/add chair=1", "not yours")
-    joe.see("$place/add round table=2", "Added: round table, with 2 seats")
-    joe.see("$place/add bench=1", "Added")
+    joe.see("$place/add round table=2", "Place added: round table, with 2 seats")
+    joe.see("$place/add bench=1", r"Place added: bench, with 1 seat\.")
     joe.see("$join 1", "You join round table")
     ann.see("$join joe", "You join round table")
     ann.see("$tt :smiles.", "At round table, Ann smiles")
@@ -197,11 +197,11 @@ def scenes(wizard, port, number):
     joe.see("look", "Places to sit: .1. round table, .2. bench", "At round table: (Joe and Ann|Ann and Joe)", no=["At bench"])
     ann.see("$join bench", "You join bench")
     joe.see("look", "At round table: Joe\\s", "At bench: Ann")
-    joe.see("$place/remove 1", "Removed: round table")
+    joe.see("$place/remove 1", "Place removed: round table")
     ann.see("$places", "2. bench .*Ann", no=["round table"])
     ann.see("$depart", "You leave bench")
     joe.see("look", "Places to sit: .2. bench", no=["At bench"])
-    joe.see("$place/add the big desk=2", "Added")
+    joe.see("$place/add the big desk=2", "Place added: the big desk")
     joe.command("think set(here,RESERVED_3:[num(me)])")
     joe.command("@set here/RESERVED_3=visual")
     ann.see("look", ".2. bench, .3. big desk")
@@ -215,11 +215,11 @@ def scenes(wizard, port, number):
     wizard.see("$join desk", "You join the big desk")
     wizard.command("$depart")
     joe.command("$depart")
-    joe.see("$place/remove 3", "Removed: the big desk")
+    joe.see("$place/remove 3", "Place removed: the big desk")
     joe.command("&RESERVED_3 here=")
 
     yield "views"
-    joe.see("$view/set window=The [add(1,1)] streets", "window of Bar: set")
+    joe.see("$view/set window=The [add(1,1)] streets", "View saved: window, for Bar")
     ann.see("$view win", "The 2 streets")
     ann.see("$view/set window=x", "not yours")
     joe.command("&VIEW_FLOOR here=[add(2,2)] tiles")
@@ -228,7 +228,7 @@ def scenes(wizard, port, number):
     ann.see("$view floor", r"\[add\(2,2\)\] tiles")
     joe.command("@create Lamp")
     joe.command("drop Lamp")
-    joe.see("$view/set lamp/bulb=Hot", "bulb of Lamp: set")
+    joe.see("$view/set lamp/bulb=Hot", "View saved: bulb, for Lamp")
     ann.see("$view lamp/bulb", "Hot")
     joe.see("$view/set win=", "removed")
     ann.see("$view", "Lamp: bulb", no=["window"])
@@ -236,21 +236,21 @@ def scenes(wizard, port, number):
     ann.see("look", "Places to sit: .2. bench", "Look closer: floor")
 
     yield "wardrobe"
-    ann.see("$ds/save face=A round face.", "Saved: face")
-    ann.see("$ds/save coat=A blue coat.", "Saved: coat")
+    ann.see("$ds/save face=A round face.", "Piece saved: face")
+    ann.see("$ds/save coat=A blue coat.", "Piece saved: coat")
     ann.see("$ds/wear face, coat", "You wear: face and coat", "type this line once")
     ann.command(f"@desc me=[u({number('wardrobe')}/LOOK,num(me))]")
     joe.see("look ann", r"A round face\. A blue coat\.")
     ann.see("$ds/off coat", "You wear: face", no=["type this line"])
     joe.see("look ann", r"A round face\.", no=["coat"])
-    ann.see("$ds/wear hat", "do not have: hat")
+    ann.see("$ds/wear hat", r'There is no piece "hat"\. To see them: \$ds')
 
     yield "voices"
     joe.see("$name Wizard", "name of another player")
     joe.see("$name Lord Chantris", "now hear: Lord Chantris")
     joe.command("say hello")
     ann.see("@@", 'Lord Chantris says,? "hello')
-    ann.see("$name/who", "Lord Chantris is Joe")
+    ann.see("$name/who", r"Lord Chantris +Joe")
     joe.see("$name/off", "Joe again")
     joe.see("$mutter ann=I will <be there> at noon", "You mutter to Ann")
     ann.see("@@", 'mutters to Ann: "I will be there at noon"')
@@ -274,7 +274,7 @@ def scenes(wizard, port, number):
         wizard.command(f"@parent {back}={number('door_parent')}")
 
     ann.see("$path cellar", "To go to Cellar: Door")
-    joe.see("$path/add The Deep", "called the_deep")
+    joe.see("$path/add The Deep", "Name saved: the_deep, for Bar")
     wizard.see("$path nowhere at all", "do not know where")
     joe.see("$lock door", "You lock the door")
     ann.see("door", "The door is locked")
@@ -447,21 +447,21 @@ def scenes(wizard, port, number):
 
     yield "ambience"
     ann.see("$ambience/add x", "not yours")
-    joe.see("$ambience/add Rain | wind; [add(1,1)] drops.", "Added")
+    joe.see("$ambience/add Rain | wind; [add(1,1)] drops.", r"Event added: Rain . wind; 2 drops")
     joe.see("$ambience/every 1", "every 1 min")
     joe.see("$ambience", r"1\. Rain / wind; 2 drops\.")
     ann.see("$ambience/off", "silent for you")
     wizard.command(f"@trigger {number('ambience')}/TICK")
     joe.see("@@", "Rain / wind")
     ann.see("$ambience/on", "again", no=["Rain"])
-    joe.see("$ambience/remove 1", "Removed")
+    joe.see("$ambience/remove 1", "Event removed: Rain")
 
     yield "comments"
     ann.see("$comment The door | is stuck", "Thank you")
     ann.see("$comments", "not yours")
     joe.see("$comments/all", r"Bar +1 ")
     joe.see("$comments", "Ann, .*", "The door / is stuck")
-    joe.see("$comments/clear", "are gone")
+    joe.see("$comments/clear", "Comments deleted: Bar")
 
     yield "passing rooms"
     owner = wizard.value(f"owner({number('rooms')})")
@@ -707,19 +707,71 @@ def scenes(wizard, port, number):
 
     yield "staff"
     joe.see("$staff", "Nobody of the staff")
-    joe.see("$staff/add joe=Everything", "Only the wizards")
-    wizard.see("$staff/add joe=Helps the builders; %[add(1,1)%]", r"Joe is in the list")
+    joe.see("$staff/add joe=Everything", "Only the staff can do this")
+    wizard.see("$staff/add joe=Helps the builders; %[add(1,1)%]", r"Staff member saved: Joe, Helps the builders; \[add\(1,1\)\]")
     ann.see("$staff", "Joe +idle", r"Helps the builders; 2|Helps the builders; \[add")
     joe.see("$staff/off", "off duty")
     ann.see("$staff", "Nobody of the staff", no=["Joe"])
     ann.see("$staff/all", "Joe +off duty")
     joe.see("$staff/on", "on duty")
     ann.see("$staff/off", "not in the list")
-    wizard.see("$staff/remove joe", "no longer")
+    wizard.see("$staff/remove joe", "Staff member removed: Joe")
     ann.see("$staff/all", "Nobody is in this list")
 
+    yield "the same look"
+    wizard.command(f"@tel me={street}")
+    wizard.command("$place/add corner=2")
+    wizard.command("$view/set clock=An old clock")
+    wizard.command("$ambience/add The wind blows.")
+    wizard.command("$ds/save hat=A red hat")
+    wizard.command("$ds/wear hat")
+    wizard.command("$watch ann")
+    wizard.command("$rp/on A walk")
+    wizard.command("$group/create lookers=Those who look")
+    wizard.command("$staff/add ann=Looks at the screens")
+    wizard.command("$name The Watcher")
+    joe.command(f"@tel me={street}")
+    wizard.command(f"@tel *Joe={street}")
+    joe.command("$comment The same everywhere")
+    lists = ("$who", "$who zzz", "$where", "$finger", "$places", "$view", "$ds", "$name/who", "$compass", "$path", "$groups", "$group lookers", "$zones", "$zone halls",
+             "$roster halls", "$watch", "$online", "$ambience", "$comments", "$comments/all", "$rp", "$meet", "$staff", "$staff/all", "$help", "$help here", "$help $group")
+
+    for player in (wizard, joe):
+        player.command("@@")
+
+        for command in lists:
+            lines = player.see(command, r"(?m)^-{78}$|not yours").split("\n")
+
+            if "not yours" in lines[-1] or any("not yours" in line for line in lines):
+                continue
+
+            first = next((number for number, line in enumerate(lines) if line.startswith("--=[ ")), None)
+
+            if first is None:
+                raise Failure(f"{command}: no title in {lines}")
+
+            last = lines.index("-" * 78)
+
+            for count, line in enumerate(lines[first:]):
+                if len(line.rstrip()) > 78:
+                    raise Failure(f"{command}: this line is too long: {line!r}")
+
+                if 0 < count < last - first and line.strip() and not line.startswith(("  ", "* ")) and "help" not in command:
+                    raise Failure(f"{command}: this line has no margin: {line!r}")
+
+            if len(lines[first]) != 78 or last == first + 1:
+                raise Failure(f"{command}: this frame is not like the others: {lines}")
+
+    # A command of the lists that needs more, typed alone, tells how to use it
+    for label in joe.value(f"iter(get({number('core')}/SYSTEMS),iter(lattr(%i0/HELP_*),u({code}/LABEL,get(%i1/%i0),%i0),%b,|),%b,|)").split("|"):
+        if label.startswith("$") and " " not in label:
+            joe.command("@@")
+            joe.see(label, r"\S", no=["Huh"])
+
+    joe.see("$last", "needs more: .*\\$last <player>", r"\$help \$last")
+
     yield "data of destroyed players"
-    ann.see("$finger/set plan=Leave", "Plan: Leave")
+    ann.see("$finger/set plan=Leave", "Field saved: Plan")
     who = number("who")
     before = wizard.value(f"words(lattr({who}/DP_*))")
     wizard.command("@destroy/override/instant *Ann")

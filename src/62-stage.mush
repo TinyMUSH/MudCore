@@ -31,8 +31,8 @@
 &C_IC $$ic:@pemit %#=[u(GO_IC,%l)]
 &C_MARK $$ooc/mark *:@pemit %#=[u(SET_MARK,%l,lcstr(trim(%0)))]
 &C_ZONE $$ooc/zone *:@pemit %#=[u(SET_ZONE,ulocal(#{zones}/ZONE_OF,%l),lcstr(trim(%0)))]
-&C_LOUNGE $$ooc/lounge:@pemit %#=[u(SET_ROOM,%l,LOUNGE,ooc,$ooc/go now leads here.)]
-&C_START $$ic/start:@pemit %#=[u(SET_ROOM,%l,START,ic,$ic now leads here those who have not played yet.)]
+&C_LOUNGE $$ooc/lounge:@pemit %#=[u(SET_ROOM,%l,LOUNGE,ooc,[u(#{core}/KEY,$ooc/go)] now leads here.)]
+&C_START $$ic/start:@pemit %#=[u(SET_ROOM,%l,START,ic,[u(#{core}/KEY,$ic)] now leads here those who have not played yet.)]
 # ---- Which side is this place?
 &MARK_OF [get(me/DS_[u(#{core}/ID,%0)])]
 &ROOM_OF [ifelse(or(not(t(%0)),hastype(%0,ROOM),gt(%1,9)),%0,ulocal(ROOM_OF,loc(%0),add(%1,1)))]
@@ -49,8 +49,8 @@
   [switch(1,not(ulocal(CAN_SPEAK,%0)),You may not speak in this place.,not(strlen(%1)),What do you want to say?,
   [pemit(setunion(ulocal(#{core}/PEOPLE,%0),%#),[u(#{core}/DIM,<OOC>)] [speak(&[name(%#)],[ifelse(t(match(: ;,left(%1,1))),,")]%1)])])]
 &STATE
-  [ifelse(ulocal(IS_OOC,%0),This place is out of character. To go back where you were playing: [u(#{core}/KEY,$ic)],This place is in character: what you say is said by your character.)]
-  %rTo speak as yourself: [u(#{core}/KEY,$ooc <text>)][ifelse(ulocal(IS_OOC,%0),,%rTo take a break: [u(#{core}/KEY,$ooc/go)])]
+  [ifelse(ulocal(IS_OOC,%0),This place is out of character. [u(#{core}/TIP,To go back where you were playing,$ic)],This place is in character: what you say is said by your character.)]
+  %r[u(#{core}/TIP,To speak as yourself,$ooc <text>)][ifelse(ulocal(IS_OOC,%0),,%r[u(#{core}/TIP,To take a break,$ooc/go)])]
 # ---- To go to the other side
 # The player %0 has left %1. Their place is kept for one return only: who visited somebody once
 # cannot come back for ever without the door
@@ -60,24 +60,24 @@
 &WHY [switch(%1,POWER,MudCore may not move anybody yet: a wizard must give its power to the object Mover.,FIXED,%0 cannot be moved.,ROOM,That is not a place where one can arrive.,HERE,%0 [ifelse(strmatch(%0,You),are,is)] there already.,LOCK,This place is closed to %2.,Something holds %2 back.)]
 &LEAD [setq(6,ulocal(#{mover}/CARRY,%#,%0))][ifelse(strmatch(%q6,OK),%1,u(WHY,You,%q6,you))]
 &GO_OOC
-  [setq(0,u(#{core}/FROM_ID,v(LOUNGE)))][switch(1,ulocal(IS_OOC,%0),You are out of character already.,not(t(%q0)),Nobody has chosen the place for those who take a break. A wizard does it with: $ooc/lounge,
-  u(LEAD,%q0,You are out of character. To go back where you were: $ic))]
+  [setq(0,u(#{core}/FROM_ID,v(LOUNGE)))][switch(1,ulocal(IS_OOC,%0),You are out of character already.,not(t(%q0)),Nobody has chosen the place for those who take a break. [u(#{core}/TIP,For the staff%, to choose this room,$ooc/lounge)],
+  u(LEAD,%q0,You are out of character. [u(#{core}/TIP,To go back where you were,$ic)]))]
 &LAST_IC [setq(8,u(#{core}/FROM_ID,get(me/DI_[u(#{core}/ID,%0)])))][ifelse(and(t(%q8),not(ulocal(IS_OOC,%q8))),%q8,u(#{core}/FROM_ID,v(START)))]
 &GO_IC
-  [setq(0,ulocal(LAST_IC,%#))][switch(1,not(ulocal(IS_OOC,%0)),You are in character already.,not(t(%q0)),Nobody has chosen the place where one begins to play. A wizard does it with: $ic/start,
+  [setq(0,ulocal(LAST_IC,%#))][switch(1,not(ulocal(IS_OOC,%0)),You are in character already.,not(t(%q0)),Nobody has chosen the place where one begins to play. [u(#{core}/TIP,For the staff%, to choose this room,$ic/start)],
   u(LEAD,%q0,You are in character.))]
 # ---- For the builders and the staff
 &IS_MARK [t(match(ic ooc none,%0))]
 &PUT_MARK [set(me,DS_[u(#{core}/ID,%0)]:[ifelse(strmatch(%1,none),,%1)])]
 &SAY_SIDE [ifelse(ulocal(IS_OOC,%0),out of character,in character)]
 &SET_MARK
-  [setq(1,ulocal(ROOM_OF,%0))][switch(1,not(u(#{core}/OWNS,%#,%q1)),This room is not yours.,not(u(IS_MARK,%1)),Which one: ic%, ooc%, or none to be as the zone?,
+  [setq(1,ulocal(ROOM_OF,%0))][switch(1,not(u(#{core}/OWNS,%#,%q1)),u(#{core}/NOT_YOURS),not(u(IS_MARK,%1)),Which one: ic%, ooc%, or none to be as the zone?,
   [u(PUT_MARK,%q1,%1)][name(%q1)] is now [u(SAY_SIDE,%q1)].)]
 &SET_ZONE
-  [switch(1,not(t(%0)),This room is in no zone. See: $help $zones,not(ulocal(#{zones}/IS_STAFF,%#)),Only the staff can do this.,not(u(IS_MARK,%1)),Which one: ic%, ooc%, or none to be as the zone above?,
+  [switch(1,not(t(%0)),This place is in no zone. [u(#{core}/TIP,To see them,$zones)],not(ulocal(#{zones}/IS_STAFF,%#)),u(#{core}/NOT_STAFF),not(u(IS_MARK,%1)),Which one: ic%, ooc%, or none to be as the zone above?,
   [u(PUT_MARK,%0,%1)]The rooms of [name(%0)] are now [ifelse(strmatch(ulocal(ZONE_MARK,%0),ooc),out of character,in character)]%, except those with their own mark.)]
 &SET_ROOM
-  [switch(1,not(ulocal(#{zones}/IS_STAFF,%#)),Only the staff can do this.,not(hastype(%0,ROOM)),This is not a room.,
+  [switch(1,not(ulocal(#{zones}/IS_STAFF,%#)),u(#{core}/NOT_STAFF),not(hastype(%0,ROOM)),This is not a room.,
   [u(PUT_MARK,%0,%2)][set(me,%1:[u(#{core}/ID,%0)])]%3)]
 &HELP_OOC $ooc <text>
   speak as yourself, and not as your character

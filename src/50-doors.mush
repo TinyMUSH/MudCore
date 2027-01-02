@@ -7,12 +7,12 @@
 @parent system
 &TITLE Doors
 # DL_<door>: 1 if it is locked. DK_<door>: its keys, players or things. Both sides of a door are the same one
-&C_LOCK $$lock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),1)]
-&C_UNLOCK $$unlock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),0)]
-&C_KNOCK $$knock *:@pemit %#=[u(KNOCK,%l,ulocal(EXIT,%l,%0))]
-&C_KEYS $$keys *:@pemit %#=[u(KEYS,ulocal(DOOR,%l,%0))]
-&C_KEY_ADD $$key/add *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),1)]
-&C_KEY_REMOVE $$key/remove *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),0)]
+&C_LOCK $$lock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),1,%0)]
+&C_UNLOCK $$unlock *:@pemit %#=[u(TURN,%l,ulocal(DOOR,%l,%0),0,%0)]
+&C_KNOCK $$knock *:@pemit %#=[u(KNOCK,%l,ulocal(EXIT,%l,%0),%0)]
+&C_KEYS $$keys *:@pemit %#=[u(KEYS,ulocal(DOOR,%l,%0),%0)]
+&C_KEY_ADD $$key/add *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),1,%0,%1)]
+&C_KEY_REMOVE $$key/remove *=*:@pemit %#=[u(KEY,ulocal(DOOR,%l,%0),ulocal(KEY_NAMED,%1),0,%0,%1)]
 &EXIT [first(trim(squish(iter(ulocal(#{core}/EXITS,%0),ifelse(or(t(match(edit(edit(lcstr(fullname(%i0)),%b,_),;,%b),edit(lcstr(%1),%b,_))),strmatch(name(%i0),%1*)),%i0,)))))]
 &IS_DOOR [eq(trunc(u(%0/IS_DOOR)),1)]
 &DOOR [setq(0,ulocal(EXIT,%0,%1))][ifelse(and(t(%q0),ulocal(IS_DOOR,%q0)),%q0,)]
@@ -25,16 +25,16 @@
 &MAY [or(u(#{core}/OWNS,%0,%1),t(match(ulocal(KEY_LIST,%1),%0)),t(trim(squish(iter(ulocal(KEY_LIST,%1),ifelse(ulocal(HOLDS,%0,%i0),%i0,))))))]
 &BOTH [setunion(ulocal(#{core}/PEOPLE,%0),ulocal(#{core}/PEOPLE,%1))]
 &TURN
-  [switch(1,not(t(%1)),There is no such door here.,not(ulocal(MAY,%#,%1)),You do not have the key.,eq(ulocal(IS_LOCKED,%1),%2),It is already [ifelse(%2,locked,unlocked)].,
+  [switch(1,not(t(%1)),u(#{core}/NO_SUCH,door,%3),not(ulocal(MAY,%#,%1)),You do not have the key.,eq(ulocal(IS_LOCKED,%1),%2),It is already [ifelse(%2,locked,unlocked)].,
   [set(me,DL_[ulocal(ID,%1)]:[ifelse(%2,1,)])][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N [ifelse(%2,locks,unlocks)] the door: [name(%1)].)]
   [pemit(ulocal(#{core}/PEOPLE,loc(%1)),Somebody [ifelse(%2,locks,unlocks)] the door from the other side.)]You [ifelse(%2,lock,unlock)] the door.)]
 &KNOCK
-  [switch(1,not(t(%1)),There is no such exit here.,[setq(1,ulocal(OTHER,%1))][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N knocks: [name(%1)].)]
+  [switch(1,not(t(%1)),u(#{core}/NO_SUCH,exit,%2),[setq(1,ulocal(OTHER,%1))][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N knocks: [name(%1)].)]
   [pemit(ulocal(#{core}/PEOPLE,loc(%1)),Somebody knocks[ifelse(t(%q1),%bat the door: [name(%q1)],)].)]You knock.)]
 &KEYS
-  [switch(1,not(t(%0)),There is no such door here.,not(ulocal(MAY,%#,%0)),You do not have the key.,The keys of this door: [setq(1,ulocal(KEY_LIST,%0))][ifelse(words(%q1),u(#{core}/NAMES,%q1),nobody but its owner)].)]
+  [switch(1,not(t(%0)),u(#{core}/NO_SUCH,door,%1),not(ulocal(MAY,%#,%0)),You do not have the key.,The keys of this door: [setq(1,ulocal(KEY_LIST,%0))][ifelse(words(%q1),u(#{core}/NAMES,%q1),nobody but its owner)].)]
 &KEY
-  [switch(1,not(t(%0)),There is no such door here.,not(u(#{core}/OWNS,%#,%0)),This door is not yours.,not(t(%1)),There is no such player or thing here.,
+  [switch(1,not(t(%0)),u(#{core}/NO_SUCH,door,%3),not(u(#{core}/OWNS,%#,%0)),This door is not yours.,not(t(%1)),u(#{core}/NO_SUCH,player or thing,%4),
   [setq(1,ulocal(KEY_LIST,%0))][set(me,DK_[ulocal(ID,%0)]:[iter(ifelse(%2,setunion(%q1,%1),setdiff(%q1,%1)),u(#{core}/ID,%i0))])]
   [name(%1)] [ifelse(%2,now opens,no longer opens)] this door.)]
 &HELP_KNOCK $knock <exit>

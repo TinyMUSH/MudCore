@@ -29,8 +29,8 @@
   [setq(3,first(trim(squish(iter(ulocal(NUMBERS,%0),ifelse(strmatch(ulocal(NAME_OF,%0,%i0),*%1*),%i0,))))))]
   [ifelse(%q3,%q3,[setq(4,ulocal(#{core}/PERSON_HERE,%0,%1))][ifelse(%q4,ulocal(SEAT,%q4),0)])])]
 &LIST
-  [setq(1,ulocal(NUMBERS,%0))][ifelse(words(%q1),[u(#{core}/HEAD,Places here)][iter(%q1,%r[u(ROW,%0,%i0)],%b,@@)][u(#{core}/FOOT)]
-  %r[u(#{core}/KEY,$join <number>)] to sit down%, [u(#{core}/KEY,$tt <text>)] to talk there%, [u(#{core}/KEY,$depart)] to leave.,There is no special place to sit here.)]
+  [setq(1,ulocal(NUMBERS,%0))][u(#{core}/SCREEN,Places here,iter(%q1,%r[u(ROW,%0,%i0)],%b,@@),There is no place to sit here.,
+  ifelse(words(%q1),[u(#{core}/TIP,To sit down,$join <number>)]. [u(#{core}/TIP,To talk there,$tt <text>)]. [u(#{core}/TIP,To leave,$depart)],))]
 # For the parent of the rooms: a line under the contents, then one for each place where somebody is
 &BRIEF/visual
   [setq(1,words(ulocal(NUMBERS,%0)))][ifelse(%q1,Places to sit: [iter(ulocal(NUMBERS,%0),clickable($join %i0,%[%i0%] [u(SHORT,ulocal(NAME_OF,%0,%i0))]),%b,%,%b)]
@@ -49,22 +49,22 @@
   [setq(5,ulocal(AT,%0,%1))][setq(6,ulocal(SEATS_OF,%0,%1))]
   [switch(1,not(%q6),,gte(words(%q5),%q6),There is no free seat there.,not(strlen(get(%0/RESERVED_%1))),,ulocal(FOR,%0,%1,%2),,
   gte(sub(words(%q5),ulocal(KEEPERS,%0,%1,%q5)),sub(%q6,1)),The seat that is still free there is reserved.,)]
-&SHOW [ifelse(%1,Place %1%, [ulocal(NAME_OF,%0,%1)]: [setq(5,ulocal(AT,%0,%1))][ifelse(words(%q5),u(#{core}/NAMES,%q5),nobody)].,There is no place "%2" here.)]
+&SHOW [ifelse(%1,Place %1%, [ulocal(NAME_OF,%0,%1)]: [setq(5,ulocal(AT,%0,%1))][ifelse(words(%q5),u(#{core}/NAMES,%q5),nobody)].,u(#{core}/NO_SUCH,place,%2,$places))]
 &JOIN
-  [setq(1,ulocal(SEAT,%#))][setq(4,ulocal(REFUSED,%0,%1,%#))][switch(1,not(%1),There is no place "%2" here. Type: $places,eq(%1,%q1),You are already there.,
+  [setq(1,ulocal(SEAT,%#))][setq(4,ulocal(REFUSED,%0,%1,%#))][switch(1,not(%1),u(#{core}/NO_SUCH,place,%2,$places),eq(%1,%q1),You are already there.,
   t(strlen(%q4)),%q4,
   [set(me,DS_[u(#{core}/ID,%#)]:[u(#{core}/ID,%0)] %1)][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N joins [ulocal(NAME_OF,%0,%1)].)]You join [ulocal(NAME_OF,%0,%1)].)]
 &DEPART
   [ifelse(%1,[set(me,DS_[u(#{core}/ID,%#)]:)][pemit(setdiff(ulocal(#{core}/PEOPLE,%0),%#),%N leaves [ulocal(NAME_OF,%0,%1)].)]You leave [ulocal(NAME_OF,%0,%1)].,You are not at a place.)]
 &TALK
   [ifelse(%1,[setq(2,At [ulocal(NAME_OF,%0,%1)]%, [speak(&[u(#{voice}/PNAME,%#)],%2)])][pemit(setdiff(ulocal(AT,%0,%1),%#),%q2)]%q2,
-  You are not at a place. Type: $places)]
+  You are not at a place. [u(#{core}/TIP,To see them,$places)])]
 &ADD
-  [switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(strlen(%1)),Which name?,gte(words(ulocal(NUMBERS,%0)),v(MAX)),There are already enough places here.,
-  [setq(1,ulocal(ALL,%0))][set(me,[u(KEY_OF,%0)]:%q1[ifelse(strlen(%q1),|,)][left(u(#{core}/CLEAN,%1),50)]^[max(0,trunc(%2))])]Added: %1[ifelse(gt(trunc(%2),0),%, with [trunc(%2)] seats,)].)]
+  [switch(1,not(u(#{core}/OWNS,%#,%0)),u(#{core}/NOT_YOURS),not(strlen(%1)),Which name?,gte(words(ulocal(NUMBERS,%0)),v(MAX)),There are already enough places here.,
+  [setq(1,ulocal(ALL,%0))][set(me,[u(KEY_OF,%0)]:%q1[ifelse(strlen(%q1),|,)][left(u(#{core}/CLEAN,%1),50)]^[max(0,trunc(%2))])]Place added: %1[ifelse(gt(trunc(%2),0),%, with [trunc(%2)] seat[ifelse(eq(trunc(%2),1),,s)],)].)]
 &REMOVE
-  [switch(1,not(u(#{core}/OWNS,%#,%0)),This room is not yours.,not(%1),There is no place "%2" here.,
-  [setq(1,ulocal(NAME_OF,%0,%1))][setq(2,ulocal(ALL,%0))][set(me,[u(KEY_OF,%0)]:[ifelse(eq(words(ulocal(NUMBERS,%0)),1),,iter(%q2,ifelse(eq(inum(0),%1),-,%i0),|,|))])]Removed: %q1.)]
+  [switch(1,not(u(#{core}/OWNS,%#,%0)),u(#{core}/NOT_YOURS),not(%1),u(#{core}/NO_SUCH,place,%2,$places),
+  [setq(1,ulocal(NAME_OF,%0,%1))][setq(2,ulocal(ALL,%0))][set(me,[u(KEY_OF,%0)]:[ifelse(eq(words(ulocal(NUMBERS,%0)),1),,iter(%q2,ifelse(eq(inum(0),%1),-,%i0),|,|))])]Place removed: %q1.)]
 &HELP_PLACES $places
   the tables and corners of the room, and who sits there
   $place <number or name> shows one of them.

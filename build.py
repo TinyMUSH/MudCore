@@ -82,6 +82,43 @@ def read_sources(directory=HERE / "src"):
     return objects
 
 
+# What the library says for all the systems: see "The Look" in docs/SOURCES.md
+SHARED = {"#{core}/HEAD": "SCREEN", "#{core}/FOOT": "SCREEN", "This room is not yours": "NOT_YOURS", "Only the staff can": "NOT_STAFF", "Who is that?": "WHO_IS",
+          "Type:": "TIP", "See:": "TIP"}
+
+
+def without_calls(text, names):
+    """The code without these calls, with what is between their parentheses."""
+    while match := re.search(rf"(?:{names})[,(]", text):
+        depth, end = 1, match.end()
+
+        while end < len(text) and depth:
+            if text[end] in "%\\":
+                end += 1
+            elif text[end] in "([":
+                depth += 1
+            elif text[end] in ")]":
+                depth -= 1
+
+            end += 1
+
+        text = text[:match.start()] + text[end:]
+
+    return text
+
+
+def check_look(thing, name, value):
+    """A system must look like the others. Returns what is wrong in this attribute."""
+    wrong = [f'"{text}" is for the library: use #{{core}}/{better}' for text, better in SHARED.items() if text in value]
+    code = value.partition(":")[2] if name.startswith("C_") else value
+    code = without_calls(code, r"#\{core\}/(?:KEY|TIP|NO_SUCH)|clickable")
+
+    if found := re.search(r"(?<![\w$\\])\$[a-z]+(?:/[a-z]+)?(?= |[.,:;)\]]|$)", code):
+        wrong.append(f"the command {found[0]} has no color: use #{{core}}/TIP or #{{core}}/KEY")
+
+    return wrong
+
+
 def check(objects):
     """Mistakes that can be seen without a game."""
     wrong = []
@@ -114,6 +151,9 @@ def check(objects):
                     wrong.append(f"{where}: a help page needs its command, then its summary")
 
                 continue
+
+            if "TITLE" in thing.attributes:
+                wrong += [f"{where}: {text}" for text in check_look(thing, name, value)]
 
             stack = []
 

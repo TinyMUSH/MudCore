@@ -33,16 +33,18 @@
 # For the locks and the code of the game: [u(#{groups}/IS_MEMBER,<group>,<player>)]
 &IS_MEMBER/visual [t(match(ulocal(PEOPLE_OF,ulocal(GROUP,%0)),%1))]
 &LIST
-  [u(#{core}/HEAD,Groups)][ifelse(words(v(NAMES)),iter(v(NAMES),%r[clickable($group [lcstr(%i0)],u(#{core}/KEY,ljust(lcstr(%i0),22)))][u(#{core}/CELL,get(me/GN_%i0),40)][rjust(words(ulocal(PEOPLE_OF,%i0)),4)] [ifelse(hasattr(me,GO_%i0),open,)],%b,@@),%r%b%bThere is no group yet.)]
-  [u(#{core}/FOOT)]
+  [u(#{core}/SCREEN,Groups,ifelse(words(v(NAMES)),[u(#{core}/COLUMNS,[ljust(Name,22)][ljust(Title,38)][rjust(Members,7)])]
+  [iter(v(NAMES),%r%b%b[clickable($group [lcstr(%i0)],u(#{core}/KEY,ljust(lcstr(%i0),22)))][u(#{core}/CELL,get(me/GN_%i0),38)][rjust(words(ulocal(PEOPLE_OF,%i0)),7)][ifelse(hasattr(me,GO_%i0),%b%bopen,)],%b,@@)],),There is no group yet.,
+  ifelse(words(v(NAMES)),u(#{core}/TIP,To see one,$group <group>),))]
 &SHOW
-  [ifelse(strlen(%0),[u(#{core}/HEAD,get(me/GN_%0))][ifelse(hasattr(me,GI_%0),%r[wrap(get(me/GI_%0),78)],)]
-  [iter(ulocal(#{core}/SORTED,ulocal(PEOPLE_OF,%0)),%r%b%b[u(#{core}/CELL,u(#{core}/PNAME,%i0),22)][u(#{core}/CELL,ulocal(RANK_OF,%0,%i0),32)][ifelse(ulocal(LEADS,%0,%i0),leader%b%b,space(8))][ifelse(u(#{core}/ONLINE,%i0),connected,)],%b,@@)]
-  [u(#{core}/FOOT)]%r[ifelse(hasattr(me,GO_%0),Everybody can join: $group/join [lcstr(%0)],Its leaders choose the members.)],u(NONE,%1))]
-&NONE There is no group "%0". Type: $groups
+  [ifelse(strlen(%0),u(#{core}/SCREEN,get(me/GN_%0),[ifelse(hasattr(me,GI_%0),%r[wrap(get(me/GI_%0),78)],)]
+  [u(#{core}/COLUMNS,[ljust(Name,22)]Rank)][iter(ulocal(#{core}/SORTED,ulocal(PEOPLE_OF,%0)),%r%b%b[u(#{core}/CELL,u(#{core}/PNAME,%i0),22)][u(#{core}/CELL,ulocal(RANK_OF,%0,%i0),32)][ifelse(ulocal(LEADS,%0,%i0),leader%b%b,space(8))][ifelse(u(#{core}/ONLINE,%i0),connected,)],%b,@@)]
+  ,,ifelse(hasattr(me,GO_%0),u(#{core}/TIP,To join,$group/join [lcstr(%0)]),Its leaders choose the members.)),u(NONE,%1))]
+&NONE [u(#{core}/NO_SUCH,group,%0,$groups)]
+&NOT_MEMBER [ifelse(t(%0),[name(%0)] is not a member.,u(#{core}/WHO_IS))]
 &GWHO [ifelse(strlen(%0),[setq(1,trim(squish(iter(ulocal(PEOPLE_OF,%0),ifelse(u(#{core}/ONLINE,%i0),%i0,)))))][get(me/GN_%0)]: [ifelse(words(%q1),u(#{core}/NAMES,%q1),nobody is connected)].,u(NONE,%1))]
 &CREATE
-  [switch(1,not(ulocal(MAY_CREATE,%#)),Only the staff creates groups.,lt(strlen(%0),2),Which name?,t(match(v(NAMES),%0)),This group exists.,gte(words(v(NAMES)),v(MAX)),There are too many groups.,
+  [switch(1,not(ulocal(MAY_CREATE,%#)),u(#{core}/NOT_STAFF),lt(strlen(%0),2),Which name?,t(match(v(NAMES),%0)),This group exists.,gte(words(v(NAMES)),v(MAX)),There are too many groups.,
   [set(me,NAMES:[setunion(v(NAMES),%0)])][set(me,GN_%0:[left(%1,60)])][set(me,GM_%0:[u(#{core}/ID,%#)]^Founder)][set(me,GL_%0:[u(#{core}/ID,%#)])]Group created: [lcstr(%0)]. You lead it.)]
 &TELL [pemit(setdiff(%0,%#),%1)]%1
 &JOIN
@@ -54,11 +56,11 @@
 # What only the leaders can do: %0 the group, %1 what was typed, %2 what to do, %3 and %4 with what
 &ASK [switch(1,not(strlen(%0)),u(NONE,%1),not(ulocal(LEADS,%0,%#)),You do not lead this group.,u(DO_%2,%0,%3,%4))]
 &DO_DELETE [set(me,NAMES:[remove(v(NAMES),%0)])][iter(GN GL GM GI GO,set(me,%i0_%0:),%b,@@)]Group deleted: [lcstr(%0)].
-&DO_ADD [ifelse(t(%1),ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[name(%1)] is already a member.,[set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%1),Member)])][u(TELL,%1,[name(%1)] is now a member of [get(me/GN_%0)].)]),Who is that?)]
-&DO_REMOVE [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[u(OUT,%0,%1)][u(TELL,%1,[name(%1)] is no longer a member of [get(me/GN_%0)].)],Not a member.)]
-&DO_LEADER [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[setq(5,t(match(ulocal(LEADERS,%0),%1)))][set(me,GL_%0:[ifelse(%q5,remove(get(me/GL_%0),u(#{core}/ID,%1)),trim([get(me/GL_%0)] [u(#{core}/ID,%1)]))])][u(TELL,%1,[name(%1)] [ifelse(%q5,no longer leads,now leads)] [get(me/GN_%0)].)],Not a member.)]
-&DO_RANK [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%1),left(ifelse(strlen(%2),%2,Member),30))])][u(TELL,%1,[name(%1)] in [get(me/GN_%0)]: [ulocal(RANK_OF,%0,%1)].)],Not a member.)]
-&DO_INFO [set(me,GI_%0:[left(%1,2000)])]Done.
+&DO_ADD [ifelse(t(%1),ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[name(%1)] is already a member.,[set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%1),Member)])][u(TELL,%1,[name(%1)] is now a member of [get(me/GN_%0)].)]),u(#{core}/WHO_IS))]
+&DO_REMOVE [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[u(OUT,%0,%1)][u(TELL,%1,[name(%1)] is no longer a member of [get(me/GN_%0)].)],u(NOT_MEMBER,%1))]
+&DO_LEADER [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[setq(5,t(match(ulocal(LEADERS,%0),%1)))][set(me,GL_%0:[ifelse(%q5,remove(get(me/GL_%0),u(#{core}/ID,%1)),trim([get(me/GL_%0)] [u(#{core}/ID,%1)]))])][u(TELL,%1,[name(%1)] [ifelse(%q5,no longer leads,now leads)] [get(me/GN_%0)].)],u(NOT_MEMBER,%1))]
+&DO_RANK [ifelse(t(match(ulocal(PEOPLE_OF,%0),%1)),[set(me,GM_%0:[u(#{core}/PUT,get(me/GM_%0),u(#{core}/ID,%1),left(ifelse(strlen(%2),%2,Member),30))])][u(TELL,%1,[name(%1)] in [get(me/GN_%0)]: [ulocal(RANK_OF,%0,%1)].)],u(NOT_MEMBER,%1))]
+&DO_INFO [set(me,GI_%0:[left(%1,2000)])]Text saved: [lcstr(%0)].
 &DO_OPEN [set(me,GO_%0:%1)][ifelse(%1,Everybody can now join.,Only the leaders now choose the members.)]
 &HELP_GROUPS $groups
   the crews, guilds and families of the game
