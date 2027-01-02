@@ -1,0 +1,63 @@
+# To find people to play with, and to join them
+
+@object scenes "Scenes"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE Find a scene
+# Seconds during which one can answer
+&PATIENCE 600
+# DR_<player>: looks for a scene, and what they say of it. DM_<player>: who wants to meet them, <player>^<time>|... DQ_: nobody can ask
+&C_RP $$rp:@pemit %#=[u(LIST)]
+&C_RP_ON $$rp/on:@pemit %#=[u(SEARCH,)]
+&C_RP_TEXT $$rp/on *:@pemit %#=[u(SEARCH,%0)]
+&C_RP_OFF $$rp/off:@pemit %#=[set(me,DR_[u(#{core}/ID,%#)]:)]You are no longer in the list of $rp.
+&C_MEET $$meet:@pemit %#=[u(WAITING)]
+&C_ASK $$meet *:@pemit %#=[u(ASK,u(#{core}/PLAYER,%0))]
+&C_GO $$meet/go *:@pemit %#=[u(ANSWER,u(#{core}/PLAYER,%0),%l,GO)]
+&C_BRING $$meet/bring *:@pemit %#=[u(ANSWER,u(#{core}/PLAYER,%0),%l,BRING)]
+&C_NO $$meet/no *:@pemit %#=[u(ANSWER,u(#{core}/PLAYER,%0),%l,NO)]
+&C_OFF $$meet/off:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:1)]Nobody can ask to meet you any more. To change your mind: $meet/on
+&C_ON $$meet/on:@pemit %#=[set(me,DQ_[u(#{core}/ID,%#)]:)]The others can ask to meet you.
+# ---- Who looks for a scene
+&ADISCONNECT @switch/now [and(hastype(%#,PLAYER),not(hasflag(%#,CONNECTED)))]=1,{think [set(me,DR_[u(#{core}/ID,%#)]:)][set(me,DM_[u(#{core}/ID,%#)]:)]}
+&SEARCHES [hasattr(me,DR_[u(#{core}/ID,%0)])]
+&TAG [ifelse(ulocal(SEARCHES,%0),%b%(rp%),)]
+&TEXT [setq(9,get(me/DR_[u(#{core}/ID,%0)]))][ifelse(strmatch(%q9,-),,%q9)]
+&SEARCH
+  [setq(1,squish(trim(stripansi(%0))))][set(me,DR_[u(#{core}/ID,%#)]:[ifelse(strlen(%q1),left(%q1,200),-)])]
+  You are in the list of $rp until you leave the game%, or type: $rp/off
+&PLACE [setq(8,loc(%0))][ifelse(and(findable(%#,%0),t(%q8)),[name(%q8)][ulocal(#{stage}/TAG,%q8)],-)]
+&LIST
+  [setq(1,ulocal(#{core}/SORTED,filter(SEARCHES,lwho())))][u(#{core}/HEAD,They look for a scene)]
+  [ifelse(words(%q1),iter(%q1,%r[u(#{core}/CELL,u(#{core}/PNAME,%i0),21)][rjust(u(#{core}/DUR,idle(%i0)),8)]%b%b%b[u(#{core}/CELL,ulocal(PLACE,%i0),45)][setq(2,ulocal(TEXT,%i0))][ifelse(strlen(%q2),%r%b%b[wrap(%q2,74,left,,,2)],)],%b,@@),%r%b%bNobody at this time.)]
+  [u(#{core}/FOOT)]%rTo be in this list: [u(#{core}/KEY,$rp/on <what you would like>)]. To join somebody: [u(#{core}/KEY,$meet <player>)]
+# ---- To meet. Who asks accepts both ways: the other one chooses who moves
+&REQUESTS [get(me/DM_[u(#{core}/ID,%0)])]
+&ASKED [setq(9,u(#{core}/GET,ulocal(REQUESTS,%0),u(#{core}/ID,%1)))][ifelse(isnum(%q9),lt(sub(secs(),%q9),v(PATIENCE)),0)]
+&NOTE [set(me,DM_[u(#{core}/ID,%0)]:[u(#{core}/PUT,ulocal(REQUESTS,%0),u(#{core}/ID,%1),%2)])]
+&CHOICE [clickable($meet/%0 [name(%#)],u(#{core}/KEY,$meet/%0 [name(%#)]))]
+&ASK
+  [switch(1,not(t(%0)),Who is that?,strmatch(%0,%#),You meet yourself every day.,not(u(#{core}/ONLINE,%0)),[name(%0)] is not connected.,hasattr(me,DQ_[u(#{core}/ID,%0)]),[name(%0)] does not want to be asked.,
+  ulocal(ASKED,%0,%#),You asked [name(%0)] already: wait for an answer.,gte(words(ulocal(REQUESTS,%0),|),20),Too many people ask for [name(%0)].,
+  [u(NOTE,%0,%#,secs())][pemit(%0,[u(#{core}/PNAME,%#)] would like to meet you.%r%b%b[u(CHOICE,go)] you join them%r%b%b[u(CHOICE,bring)] they come here%r%b%b[u(CHOICE,no)] not now)]You ask [name(%0)] to meet you. They can join you%, or have you come.)]
+&WAITING
+  [setq(1,trim(squish(iter(ulocal(REQUESTS,%#),[setq(3,u(#{core}/FROM_ID,before(%i0,^)))][ifelse(and(t(%q3),ulocal(ASKED,%#,%q3)),%q3,)],|))))]
+  [ifelse(words(%q1),They would like to meet you: [u(#{core}/NAMES,%q1)]. Answer with $meet/go%, $meet/bring or $meet/no%, and the name.,Nobody waits for your answer. To ask somebody: $meet <player>)]
+&ANSWER
+  [switch(1,not(t(%0)),Who is that?,not(ulocal(ASKED,%#,%0)),[name(%0)] does not ask to meet you%, or waited too long.,
+  [u(NOTE,%#,%0,)][switch(1,strmatch(%2,NO),[pemit(%0,%N cannot meet you now.)]You let [name(%0)] know.,not(u(#{core}/ONLINE,%0)),[name(%0)] is no longer connected.,strmatch(%2,GO),u(JOIN,%0,loc(%0)),u(FETCH,%0,%1))])]
+&JOIN
+  [ifelse(t(%1),[setq(4,ulocal(#{mover}/CARRY,%#,%1))][ifelse(strmatch(%q4,OK),[pemit(%0,%N joins you.)]You join [name(%0)].,[pemit(%0,%N could not join you.)][u(#{stage}/WHY,You,%q4,you)])],[name(%0)] does not let you know where they are.)]
+&FETCH
+  [setq(4,ulocal(#{mover}/CARRY,%0,%1))][ifelse(strmatch(%q4,OK),[pemit(%0,You join %N.)][name(%0)] joins you.,[pemit(%0,You could not join %N.)][u(#{stage}/WHY,name(%0),%q4,name(%0))])]
+&HELP_RP $rp
+  who looks for somebody to play with
+  $rp/on <text>: be in this list, and say what you would like. The text is not needed.
+  $rp/off: leave the list. Your name also leaves it when you leave the game. $where shows (rp) after the names of this list.
+&HELP_MEET $meet <player>
+  ask somebody to meet you
+  They choose: $meet/go <player> takes them to you, and $meet/bring <player> brings you to them. When you ask, you accept both. $meet/no <player> says that it is not the time. They have ten minutes to answer.
+  $meet alone tells who waits for your answer. $meet/off: nobody can ask you any more. $meet/on: they can again.
+  A player who is FIXED does not move. A room whose TportLock refuses somebody stays closed.

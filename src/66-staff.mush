@@ -1,0 +1,42 @@
+# The people who help
+
+@object staff "Staff"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE The staff
+&MAX 50
+# TEAM: <player>^<what they do>|... DO_<player>: they are here, but not to help
+&TEAM
+&C_LIST $$staff:@pemit %#=[u(NOW)]
+&C_ALL $$staff/all:@pemit %#=[u(ALL)]
+&C_ADD $$staff/add *=*:@pemit %#=[u(ADD,u(#{core}/PLAYER,%0),squish(trim(stripansi(%1))))]
+&C_REMOVE $$staff/remove *:@pemit %#=[u(REMOVE,u(#{core}/PLAYER,%0))]
+&C_ON $$staff/on:@pemit %#=[u(DUTY,,You are on duty: $staff shows you.)]
+&C_OFF $$staff/off:@pemit %#=[u(DUTY,1,You are off duty: $staff does not show you.)]
+&IN_TEAM [strlen(u(#{core}/GET,v(TEAM),u(#{core}/ID,%0)))]
+&ROLE [u(#{core}/GET,v(TEAM),u(#{core}/ID,%0))]
+&MEMBERS [u(#{core}/SORTED,trim(squish(iter(v(TEAM),u(#{core}/FROM_ID,before(%i0,^)),|))))]
+&OFF_DUTY [hasattr(me,DO_[u(#{core}/ID,%0)])]
+&HELPS [and(u(#{core}/ONLINE,%0),not(u(OFF_DUTY,%0)))]
+&ROW %r%b%b[clickable($finger [name(%0)],u(#{core}/CELL,u(#{core}/PNAME,%0),21))] [u(#{core}/CELL,%1,14)] [wrap(ulocal(ROLE,%0),38,left,,,39)]
+&NOW
+  [setq(1,filter(HELPS,ulocal(MEMBERS)))][u(#{core}/HEAD,Who can help you)][ifelse(words(%q1),iter(%q1,u(ROW,%i0,idle [u(#{core}/DUR,idle(%i0))]),%b,@@),%r%b%bNobody of the staff is on duty.)]
+  [u(#{core}/FOOT)]%rEverybody of the staff: [u(#{core}/KEY,$staff/all)]
+&ALL
+  [setq(1,ulocal(MEMBERS))][u(#{core}/HEAD,The staff)][ifelse(words(%q1),iter(%q1,u(ROW,%i0,ifelse(u(#{core}/ONLINE,%i0),ifelse(u(OFF_DUTY,%i0),off duty,on duty),-)),%b,@@),%r%b%bNobody is in this list yet.)][u(#{core}/FOOT)]
+&ADD
+  [switch(1,not(ulocal(#{zones}/IS_STAFF,%#)),Only the wizards can do this.,not(t(%0)),Who is that?,not(strlen(%1)),What do they do? Type: $staff/add <player>=<text>,and(not(ulocal(IN_TEAM,%0)),gte(words(v(TEAM),|),v(MAX))),There are too many people in this list.,
+  [set(me,TEAM:[u(#{core}/PUT,v(TEAM),u(#{core}/ID,%0),left(%1,100))])][name(%0)] is in the list of the staff: [ulocal(ROLE,%0)])]
+&REMOVE
+  [switch(1,not(ulocal(#{zones}/IS_STAFF,%#)),Only the wizards can do this.,not(t(%0)),Who is that?,not(ulocal(IN_TEAM,%0)),[name(%0)] is not in the list of the staff.,
+  [set(me,TEAM:[u(#{core}/PUT,v(TEAM),u(#{core}/ID,%0),)])][set(me,DO_[u(#{core}/ID,%0)]:)][name(%0)] is no longer in the list of the staff.)]
+&DUTY [ifelse(ulocal(IN_TEAM,%#),[set(me,DO_[u(#{core}/ID,%#)]:%0)]%1,You are not in the list of the staff.)]
+&HELP_STAFF $staff
+  who can help you now
+  $staff/all: everybody of the staff, and what they do.
+  For the staff: $staff/off when you are here to play, $staff/on when you can help.
+&HELP_STAFF_ADD $staff/add <player>=<what they do>
+  put somebody in the list of the staff
+  Again with another text to change it, and $staff/remove <player> to take them out. Only for wizards. This list gives no right.

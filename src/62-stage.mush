@@ -1,0 +1,96 @@
+# In character (IC) or out of character (OOC): the place decides, and nobody has to remember to change a flag
+#
+# A room has its own mark, or the one of its zone, or of the zones above. Without any mark, a place is IC.
+
+# The only object of MudCore that can move somebody else. It has no command, and CARRY is not visual:
+# only the systems of MudCore can call it, when this player asked for it
+@object mover "Mover"
+@flags DARK
+@powers long_fingers tel_anything
+# Does %2 pass the lock %1 of the room %0? elock() only answers about what is near: this object goes there, and
+# comes back at once with "home", that no lock prevents. It is DARK: nobody sees it, and no @aenter runs
+&PASSES [tel(me,%0)][setq(8,elock(%0/%1,%2))][tel(me,home)][strmatch(%q8,1)]
+# %0 the player, %1 the room. The server lets this power move a player who is FIXED: the test is here
+&CARRY
+  [switch(1,not(haspower(me,tel_anything)),POWER,not(strmatch(hasflag(%0,FIXED),0)),FIXED,not(and(t(%1),hastype(%1,ROOM))),ROOM,strmatch(loc(%0),%1),HERE,not(ulocal(PASSES,%1,TportLock,%0)),LOCK,
+  [setq(9,loc(%0))][tel(%0,%1)][ifelse(or(strmatch(loc(%0),%1),not(t(loc(%0)))),[u(#{stage}/LEFT,%0,%q9)]OK,STUCK)])]
+
+@object stage "In and out of character"
+@in master
+@flags COMMANDS
+@powers long_fingers
+@parent system
+&TITLE In and out of character
+# The rooms where $ooc/go and $ic lead, as <number>_<creation>
+&LOUNGE
+&START
+# DS_<room or zone>: its mark, ic or ooc. DI_<player>: the last room where they played
+&C_SAY $$ooc *:think [setq(0,u(SAY,%l,trim(%0)))][ifelse(strlen(%q0),pemit(%#,%q0),)]
+&C_STATE $$ooc:@pemit %#=[u(STATE,%l)]
+&C_GO $$ooc/go:@pemit %#=[u(GO_OOC,%l)]
+&C_IC $$ic:@pemit %#=[u(GO_IC,%l)]
+&C_MARK $$ooc/mark *:@pemit %#=[u(SET_MARK,%l,lcstr(trim(%0)))]
+&C_ZONE $$ooc/zone *:@pemit %#=[u(SET_ZONE,ulocal(#{zones}/ZONE_OF,%l),lcstr(trim(%0)))]
+&C_LOUNGE $$ooc/lounge:@pemit %#=[u(SET_ROOM,%l,LOUNGE,ooc,$ooc/go now leads here.)]
+&C_START $$ic/start:@pemit %#=[u(SET_ROOM,%l,START,ic,$ic now leads here those who have not played yet.)]
+# ---- Which side is this place?
+&MARK_OF [get(me/DS_[u(#{core}/ID,%0)])]
+&ROOM_OF [ifelse(or(not(t(%0)),hastype(%0,ROOM),gt(%1,9)),%0,ulocal(ROOM_OF,loc(%0),add(%1,1)))]
+# The mark of the zone %0, or the one of the nearest zone above
+&ZONE_MARK [ifelse(t(%0),first(trim(squish(iter(ulocal(#{zones}/ABOVE,%0),ulocal(MARK_OF,%i0))))),)]
+&SIDE/visual [setq(9,ulocal(ROOM_OF,%0))][ifelse(t(%q9),[setq(8,ulocal(MARK_OF,%q9))][ifelse(strlen(%q8),%q8,ulocal(ZONE_MARK,ulocal(#{zones}/ZONE_OF,%q9)))],)]
+&IS_OOC/visual [strmatch(ulocal(SIDE,%0),ooc)]
+# A game that does not use this has no mark: the lists then have nothing to look for
+&IN_USE [t(lattr(me/DS_*))]
+&TAG [ifelse(and(ulocal(IN_USE),ulocal(IS_OOC,%0)),%b%(ooc%),)]
+# ---- To speak. The same rules as the command say
+&CAN_SPEAK [and(not(hasflag(%#,GAGGED)),or(not(hasflag(%0,AUDITORIUM)),ulocal(#{mover}/PASSES,%0,SpeechLock,%#)))]
+&SAY
+  [switch(1,not(ulocal(CAN_SPEAK,%0)),You may not speak in this place.,not(strlen(%1)),What do you want to say?,
+  [pemit(setunion(ulocal(#{core}/PEOPLE,%0),%#),[u(#{core}/DIM,<OOC>)] [speak(&[name(%#)],[ifelse(t(match(: ;,left(%1,1))),,")]%1)])])]
+&STATE
+  [ifelse(ulocal(IS_OOC,%0),This place is out of character. To go back where you were playing: [u(#{core}/KEY,$ic)],This place is in character: what you say is said by your character.)]
+  %rTo speak as yourself: [u(#{core}/KEY,$ooc <text>)][ifelse(ulocal(IS_OOC,%0),,%rTo take a break: [u(#{core}/KEY,$ooc/go)])]
+# ---- To go to the other side
+# The player %0 has left %1. Their place is kept for one return only: who visited somebody once
+# cannot come back for ever without the door
+&LEFT
+  [switch(1,and(t(%1),not(ulocal(IS_OOC,%1)),hastype(%1,ROOM)),set(me,DI_[u(#{core}/ID,%0)]:[u(#{core}/ID,%1)]),
+  not(ulocal(IS_OOC,loc(%0))),set(me,DI_[u(#{core}/ID,%0)]:))]
+&WHY [switch(%1,POWER,MudCore may not move anybody yet: a wizard must give its power to the object Mover.,FIXED,%0 cannot be moved.,ROOM,That is not a place where one can arrive.,HERE,%0 [ifelse(strmatch(%0,You),are,is)] there already.,LOCK,This place is closed to %2.,Something holds %2 back.)]
+&LEAD [setq(6,ulocal(#{mover}/CARRY,%#,%0))][ifelse(strmatch(%q6,OK),%1,u(WHY,You,%q6,you))]
+&GO_OOC
+  [setq(0,u(#{core}/FROM_ID,v(LOUNGE)))][switch(1,ulocal(IS_OOC,%0),You are out of character already.,not(t(%q0)),Nobody has chosen the place for those who take a break. A wizard does it with: $ooc/lounge,
+  u(LEAD,%q0,You are out of character. To go back where you were: $ic))]
+&LAST_IC [setq(8,u(#{core}/FROM_ID,get(me/DI_[u(#{core}/ID,%0)])))][ifelse(and(t(%q8),not(ulocal(IS_OOC,%q8))),%q8,u(#{core}/FROM_ID,v(START)))]
+&GO_IC
+  [setq(0,ulocal(LAST_IC,%#))][switch(1,not(ulocal(IS_OOC,%0)),You are in character already.,not(t(%q0)),Nobody has chosen the place where one begins to play. A wizard does it with: $ic/start,
+  u(LEAD,%q0,You are in character.))]
+# ---- For the builders and the staff
+&IS_MARK [t(match(ic ooc none,%0))]
+&PUT_MARK [set(me,DS_[u(#{core}/ID,%0)]:[ifelse(strmatch(%1,none),,%1)])]
+&SAY_SIDE [ifelse(ulocal(IS_OOC,%0),out of character,in character)]
+&SET_MARK
+  [setq(1,ulocal(ROOM_OF,%0))][switch(1,not(u(#{core}/OWNS,%#,%q1)),This room is not yours.,not(u(IS_MARK,%1)),Which one: ic%, ooc%, or none to be as the zone?,
+  [u(PUT_MARK,%q1,%1)][name(%q1)] is now [u(SAY_SIDE,%q1)].)]
+&SET_ZONE
+  [switch(1,not(t(%0)),This room is in no zone. See: $help $zones,not(ulocal(#{zones}/IS_STAFF,%#)),Only the staff can do this.,not(u(IS_MARK,%1)),Which one: ic%, ooc%, or none to be as the zone above?,
+  [u(PUT_MARK,%0,%1)]The rooms of [name(%0)] are now [ifelse(strmatch(ulocal(ZONE_MARK,%0),ooc),out of character,in character)]%, except those with their own mark.)]
+&SET_ROOM
+  [switch(1,not(ulocal(#{zones}/IS_STAFF,%#)),Only the staff can do this.,not(hastype(%0,ROOM)),This is not a room.,
+  [u(PUT_MARK,%0,%2)][set(me,%1:[u(#{core}/ID,%0)])]%3)]
+&HELP_OOC $ooc <text>
+  speak as yourself, and not as your character
+  OOC means "out of character": you speak, and not the person that you play. IC means "in character".
+  The others see <OOC> before your words. With : or ; at the beginning, it is a pose. Keep it short in the middle of a scene, and use a page or a channel for the rest.
+  $ooc alone tells if the place where you are is in character.
+&HELP_OOC_GO $ooc/go
+  leave the play, and go where one speaks out of character
+  Your place is kept: $ic brings you back to it. You can leave a scene at any time, for any reason.
+&HELP_IC $ic
+  go back where you were playing
+  The first time, or if this room does not exist any more, you go where the play begins.
+&HELP_OOC_MARK $ooc/mark <ic, ooc or none>
+  say on which side your room is
+  Without a mark, a room is as its zone, then as the zones above. Without any mark, it is in character. $where shows the rooms that are out of character.
+  For the staff: $ooc/zone <ic, ooc or none> marks the zone of this room. $ooc/lounge chooses this room for $ooc/go, and $ic/start for those who play for the first time.

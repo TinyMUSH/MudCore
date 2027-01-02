@@ -26,7 +26,7 @@
 
 ## Rules
 
-- **No wizard.** A system does what its owner can do, with `long_fingers` at most.
+- **No wizard.** A system does what its owner can do, with `long_fingers` at most. The only exception is the mover of `62-stage.mush`, with `tel_anything`: it has no command, and its `CARRY` is not visual. Call it only for a player who asked to move, and never with a player or a room that somebody else chose for them.
 - **The text of a player is never evaluated.** Use `%0` and `%i0`, not `##` nor `#$`, which put the text in the code before it runs. Store with `set()`.
 - **The data are on the object of the system**, in `D<letter>_<number>_<creation>`: `u(#{core}/ID,<object>)` gives the end of this name. A number is used again after `@destroy`, so the date of creation is needed. The parent of the systems erases once a week the data of what no longer exists.
 - **Do not do again what the server does.** Look in `help commands list` and `help function list` first.

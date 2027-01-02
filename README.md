@@ -14,6 +14,9 @@ It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. 
 | Voices and names | `$mutter`, `$shout`, `$name` |
 | Ways | `$compass`, `$path`, `$go` |
 | Doors and keys | `$lock`, `$unlock`, `$knock`, `$keys` |
+| In character or out of character, and a place to take a break | `$ooc`, `$ic` |
+| Find a scene, and meet somebody | `$rp`, `$meet` |
+| Who can help | `$staff` |
 | Groups of players | `$groups`, `$group`, `$gwho` |
 | Zones, one inside another, with their members and ranks | `$zones`, `$zone`, `$roster`, `$ranks`, `$rank` |
 | Friends, and the usual hours of the game | `$watch`, `$online` |
@@ -23,7 +26,7 @@ It is a new writing of the MudCore of Lydia Leong, distributed with TinyMUSH 3. 
 
 There are also parents for the rooms, the exits and the doors, and an arrival hall where new players describe themselves.
 
-**No object of MudCore is a wizard.** They belong to an ordinary character, and those with commands only have the power `long_fingers`, to answer players in other rooms. The data of the players are kept on the objects of MudCore.
+**No object of MudCore is a wizard.** They belong to an ordinary character, and those with commands only have the power `long_fingers`, to answer players in other rooms. One more object, the mover, has no command and has the power `tel_anything`: it takes a player elsewhere when this player asked for it. The data of the players are kept on the objects of MudCore.
 
 ## Start
 

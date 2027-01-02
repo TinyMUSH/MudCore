@@ -34,12 +34,24 @@ The character `MudCore` owns the objects. Nobody can log in with it.
    python3 build.py install localhost 6250 Builder
    ```
 
-4. The installer prints the lines that a wizard must type: they put the commands in the master room, and give them the power `long_fingers`.
+4. The installer prints the lines that a wizard must type: they put the commands in the master room, and give them the power `long_fingers`. The mover also needs `tel_anything`: without it, `$ooc/go`, `$ic` and `$meet` move nobody, and the rest works.
 5. Put back the quota: `@admin command_quota_increment=1`
 
 To update MudCore, take its new sources and do step 3 again. The installer finds its objects, changes their attributes, and keeps the data of the players. The attributes that you added are kept too, but not your changes in those of MudCore, except the colors if you set them in the sources.
 
 The commands need a master room: see `wizhelp master_room`.
+
+## In Character and Out of Character
+
+The place decides, and no flag does: a flag is wrong as soon as somebody goes elsewhere and forgets it. As long as nothing is marked, every place is in character, and the lists show nothing new.
+
+1. In the room where one takes a break, a wizard types `$ooc/lounge`.
+2. In the room where the play begins, `$ic/start`.
+3. To mark other rooms: `$ooc/zone ooc` for all the zone of the room, `$ooc/mark ooc` for one room. The owner of a room can mark it.
+
+`$ooc/go` and `$meet` do not move a player who is `FIXED`, and respect the `TportLock` of the room where they go and the `TeloutLock` of the one they leave. They do not need `JUMP_OK`. To keep visitors out of a room, lock it: `@lock/tport here=<who may come>`.
+
+To see the flag `FIXED` of the players, MudCore needs the parameter `pub_flags`, which is on by default. Without it, it moves nobody.
 
 ## The Parents
 

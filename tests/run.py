@@ -506,12 +506,14 @@ def scenes(wizard, port, number):
                  "$shout {}", "$path {}", "$path/add {}", "$path", "$path/remove {}", "$lock {}", "$unlock {}", "$knock {}", "$keys {}", "$key/add door={}",
                  "$key/add {}=x", "$key/remove door={}", "$zone {}", "$zone/create {}", "$zone/move {}={}", "$zone/delete {}", "$roster {}", "$roster/add {}={}", "$roster/remove {}={}", "$ranks {}", "$rank {}", "$rank {}=1", "$rank me={}", "$rank/names {}={}", "$rank/chiefs {}={}", "$group {}", "$gwho {}", "$group/join {}", "$group/create {}=x", "$group/add {}=x", "$watch {}",
                  "$watch/off {}", "$online {}", "$ambience/add {}", "$ambience", "$ambience/every {}", "$ambience/remove {}", "$ambience/remove 1", "$comment {}",
-                 "$comments", "$comments/clear", "look me", "look"):
+                 "$comments", "$comments/clear", "$ooc {}", "$ooc :{}", "$ooc/mark {}", "$ooc/zone {}", "$rp/on {}", "$rp", "$meet {}", "$meet/go {}", "$meet/bring {}",
+                 "$meet/no {}", "$staff/add {}=x", "$staff/remove {}", "$rp/off", "look me", "look"):
         for player in (joe,):
             player.command(text.replace("{}", code))
 
     for text in ("$zone/create Host", "$rank/names host={}|b|c", "$ranks host", "$roster/add host=joe", "$rank host/joe=1", "$rank joe", "$finger joe",
-                 "$zone host", "$zones", "$roster host", "$rank/chiefs host={}", "$zone/move {}={}", "$rank/names {}={}", "$zone/create {}", "$zone/delete {}", "$zone/delete host"):
+                 "$zone host", "$zones", "$roster host", "$rank/chiefs host={}", "$zone/move {}={}", "$rank/names {}={}", "$zone/create {}", "$zone/delete {}", "$zone/delete host",
+                 "$staff/add joe={}", "$staff/add {}={}", "$staff", "$staff/all", "$staff/remove joe", "$staff/remove {}", "$ooc/mark {}", "$ooc/zone {}"):
         wizard.command(text.replace("{}", code))
 
     time.sleep(0.5)
@@ -527,6 +529,194 @@ def scenes(wizard, port, number):
 
     if not any("CODE[add(40,2)]" in line for line in ann.history):
         raise Failure("the hostile texts did not arrive")
+
+    yield "in and out of character"
+    lounge, street, attic = (wizard.value(f"create({name},10,r)") for name in ("Lounge", "Street", "Attic"))
+
+    def where(player, place):
+        """The player arrives in this place."""
+        end = time.monotonic() + 3
+
+        while wizard.value(f"loc(*{player})") != place:
+            if time.monotonic() > end:
+                raise Failure(f"{player} is in {wizard.value(f'name(loc(*{player}))')}, and not in {wizard.value(f'name({place})')}")
+
+            time.sleep(0.03)
+
+    for name in ("Joe", "Ann", "me"):
+        wizard.command(f"@tel {name if name == 'me' else '*' + name}={street}")
+
+    joe.see("$ooc", "in character", r"\$ooc/go")
+    joe.see("$ooc hello %[add(1,1)%], %%n; you", r'<OOC> Joe says,? "hello \[add\(1,1\)\], %n; you"')
+    ann.see("@@", r'<OOC> Joe says,? "hello \[add\(1,1\)\], %n; you"')
+    joe.see("$ooc :waves", "<OOC> Joe waves")
+    joe.see("$ooc ;'s hat", "<OOC> Joe's hat")
+    joe.see("$ooc |The Wizard waves", r'<OOC> Joe says,? "\|The Wizard waves"')
+    wizard.command("@set here=AUDITORIUM")
+    wizard.command("@lock/speech here=me")
+    wizard.command("@aenter here=@emit SOMEBODY CAME")
+    wizard.command("@oenter here=SOMEBODY CAME")
+    wizard.command("@lock/telout here=me")
+    joe.see("$ooc psst", "may not speak", no=["<OOC>"])
+    joe.see("$ooc psst", "may not speak", no=["<OOC>"])
+    time.sleep(0.2)
+
+    if any("SOMEBODY CAME" in line or "Mover" in line for line in ann.command("@@") + ann.history):
+        raise Failure("the mover was seen")
+
+    if wizard.value(f"loc({number('mover')})") != wizard.value(f"home({number('mover')})"):
+        raise Failure("the mover did not come back")
+
+    for name in ("aenter", "oenter", "unlock/telout"):
+        wizard.command(f"@{name} here=" if name != "unlock/telout" else "@unlock/telout here")
+
+    wizard.command("@unlock/speech here")
+    joe.see("$ooc psst", "<OOC> Joe says")
+    wizard.command("@set *Joe=GAGGED")
+    ann.see("@@")
+    joe.command("$ooc gagged")
+    time.sleep(0.2)
+    ann.see("@@", no=["gagged"])
+    wizard.command("@set *Joe=!GAGGED")
+
+    joe.see("$ooc/go", "Nobody has chosen")
+    joe.see("$ooc/lounge", "Only the staff")
+    joe.see("$ooc/mark ooc", "not yours")
+    joe.see("$ooc/zone ooc", "in no zone")
+    ann.see("$where", "Street", no=[r"\(ooc\)"])
+    wizard.command(f"@tel me={lounge}")
+    wizard.see("$ooc/lounge", "now leads here")
+    wizard.command(f"@tel me={street}")
+    joe.see("$ic", "in character already")
+    joe.see("$ooc/go", "You are out of character")
+    where("Joe", lounge)
+    joe.see("$ooc/go", "out of character already")
+    joe.see("$ooc", "out of character", r"\$ic")
+    ann.see("$where", r"Lounge \(ooc\) +Joe", "Street +")
+    joe.see("$ic", "You are in character")
+    where("Joe", street)
+
+    # It is a return, and not a key: the place is forgotten once they are back
+    wizard.command(f"@tel *Joe={lounge}")
+    joe.see("$ic", "Nobody has chosen")
+    wizard.command(f"@tel *Joe={street}")
+    wizard.command(f"@power {number('mover')}=!tel_anything")
+    joe.see("$ooc/go", "must give its power")
+    wizard.command(f"@power {number('mover')}=tel_anything")
+
+    # The place where they played is closed, gone, or not known
+    joe.see("$ooc/go", "You are out of character")
+    wizard.command(f"@lock/tport {street}=me")
+    joe.see("$ic", "closed to you")
+    wizard.command(f"@unlock/tport {street}")
+    wizard.command("@set *Joe=FIXED")
+    joe.see("$ic", "You cannot be moved")
+    wizard.command("@set *Joe=!FIXED")
+    where("Joe", lounge)
+    wizard.command(f"@tel *Ann={attic}")
+    ann.see("$ooc/go", "You are out of character")
+    wizard.command(f"@destroy/override/instant {attic}")
+    ann.see("$ic", "Nobody has chosen")
+    wizard.see("$ic/start", "now leads here")
+    ann.see("$ic", "You are in character")
+    where("Ann", street)
+    wizard.command(f"@lock/telout {street}=me")
+    ann.see("$ooc/go", "Something holds you back")
+    wizard.command(f"@unlock/telout {street}")
+
+    # The mark of the zone, and the one of a room in it
+    ship = wizard.value("create(Ship,10,r)")
+    wizard.see("$zone/create Halls", "Halls")
+    halls = wizard.value(f"u({number('zones')}/FIND,halls)")
+    wizard.command(f"@parent {ship}={number('room_parent')}")
+    wizard.command(f"@chzone {ship}={halls}")
+    wizard.command(f"@tel me={ship}")
+    wizard.see("$ooc/zone ooc", "Halls are now out of character")
+    wizard.see("$ooc", "out of character")
+    wizard.see("$ooc/mark ic", "in character")
+    wizard.see("$ooc", "is in character")
+    wizard.see("$ooc/mark none", "out of character")
+    wizard.see("$ooc/mark both", "Which one")
+    wizard.see("$ooc/zone none", "in character")
+    wizard.command(f"@chown {ship}=*Joe")
+    wizard.command(f"@tel *Joe={ship}")
+    joe.see("$ooc/mark ooc", "out of character")
+    joe.see("$ooc/zone ooc", "Only the staff")
+
+    # Nobody can use the mover by themselves, nor read what moves the players
+    joe.command(f"think [u({number('mover')}/CARRY,*Ann,{ship})]")
+    joe.see(f"think <[get({number('mover')}/CARRY)]>", no=["tel"])
+    where("Ann", street)
+
+    yield "scenes"
+    joe.see("$rp", "Nobody at this time")
+    joe.see("$rp/on A walk %[add(1,1)%], in the rain; slowly", "in the list")
+    ann.see("$rp", "Joe", r"Ship \(ooc\)", r"A walk \[add\(1,1\)\], in the rain; slowly")
+    ann.see("$where", r"Joe \(rp\)")
+    joe.see("$rp/off", "no longer")
+    ann.see("$rp/on", "in the list")
+    joe.see("$rp", "Ann", no=["Joe"])
+    ann.see("$meet nobody", "Who is that")
+    ann.see("$meet ann", "yourself")
+    joe.see("$meet/go ann", "does not ask")
+    ann.see("$meet joe", "You ask Joe")
+    ann.see("$meet joe", "already")
+    joe.see("$meet", "Ann", r"\$meet/go")
+    joe.see("$meet/bring ann", "Ann joins you")
+    where("Ann", ship)
+    joe.see("$meet/bring ann", "does not ask")
+    ann.see("$ooc/mark ic", "not yours")
+    wizard.command(f"@tel *Ann={street}")
+    ann.see("$meet joe", "You ask Joe")
+    joe.see("$meet/go ann", "You join Ann")
+    where("Joe", street)
+    joe.see("$meet wizard", "You ask Wizard")
+    wizard.see("$meet/no joe", "You let Joe know")
+    joe.see("@@", "cannot meet you now")
+    joe.see("$meet/off", "Nobody can ask")
+    ann.see("$meet joe", "does not want")
+    joe.see("$meet/on", "can ask")
+
+    # The answer comes too late, the player is FIXED, the room is closed, or the place is not told
+    wizard.command(f"@tel *Ann={ship}")
+    ann.see("$meet joe", "You ask Joe")
+    wizard.command(f"&PATIENCE {number('scenes')}=0")
+    joe.see("$meet/go ann", "waited too long")
+    wizard.command(f"&PATIENCE {number('scenes')}=600")
+    joe.see("$meet/no ann", "You let Ann know")
+    ann.see("$meet joe", "You ask Joe")
+    wizard.command("@set *Ann=FIXED")
+    joe.see("$meet/bring ann", "Ann cannot be moved")
+    wizard.command("@set *Ann=!FIXED")
+    where("Ann", ship)
+    ann.see("$meet joe", "You ask Joe")
+    wizard.command(f"@lock/tport {ship}=me")
+    joe.see("$meet/go ann", "closed to you")
+    wizard.command(f"@unlock/tport {ship}")
+    ann.command("@set me=UNFINDABLE")
+    ann.see("$meet joe", "You ask Joe")
+    joe.see("$meet/go ann", "does not let you know")
+    ann.see("$meet joe", "You ask Joe")
+    joe.see("$meet/bring ann", "Ann joins you")
+    where("Ann", street)
+    ann.command("@set me=!UNFINDABLE")
+    other = Player("127.0.0.1", port, "Ann", PASSWORD)
+    other.sock.close()
+    time.sleep(0.5)
+    joe.see("$rp", "Ann")
+
+    yield "staff"
+    joe.see("$staff", "Nobody of the staff")
+    joe.see("$staff/add joe=Everything", "Only the wizards")
+    wizard.see("$staff/add joe=Helps the builders; %[add(1,1)%]", r"Joe is in the list")
+    ann.see("$staff", "Joe +idle", r"Helps the builders; 2|Helps the builders; \[add")
+    joe.see("$staff/off", "off duty")
+    ann.see("$staff", "Nobody of the staff", no=["Joe"])
+    ann.see("$staff/all", "Joe +off duty")
+    joe.see("$staff/on", "on duty")
+    ann.see("$staff/off", "not in the list")
+    wizard.see("$staff/remove joe", "no longer")
+    ann.see("$staff/all", "Nobody is in this list")
 
     yield "data of destroyed players"
     ann.see("$finger/set plan=Leave", "Plan: Leave")

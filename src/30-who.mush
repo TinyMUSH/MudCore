@@ -30,7 +30,7 @@
 &WHERE
   [setq(1,trim(squish(iter(lwho(),ifelse(findable(%#,%i0),%i0,)))))][setq(2,setunion(iter(%q1,loc(%i0)),))]
   [u(#{core}/HEAD,Where is everybody)]
-  [iter(%q2,%r[ansi(get(#{core}/COLOR_KEY),u(#{core}/CELL,name(%i0),34))]%b[iter(ulocal(#{core}/SORTED,trim(squish(iter(%q1,ifelse(strmatch(loc(%i0),%i1),%i0,))))),u(#{core}/PNAME,%i0),%b,%,%b)],%b,@@)]
+  [iter(%q2,%r[ansi(get(#{core}/COLOR_KEY),u(#{core}/CELL,[name(%i0)][ulocal(#{stage}/TAG,%i0)],34))]%b[iter(ulocal(#{core}/SORTED,trim(squish(iter(%q1,ifelse(strmatch(loc(%i0),%i1),%i0,))))),[u(#{core}/PNAME,%i0)][ulocal(#{scenes}/TAG,%i0)],%b,%,%b)],%b,@@)]
   [setq(3,setdiff(lwho(),%q1))][ifelse(words(%q3),%r[ljust(Somewhere,35)][u(#{core}/NAMES,%q3)],)][u(#{core}/FOOT)]
 &WHERE_ONE [switch(%0,#-*,Who is that?,[u(#{core}/PNAME,%0)] [ifelse(u(#{core}/ONLINE,%0),[switch(ulocal(PLACE,%0),-,does not say where,is in: [ulocal(PLACE,%0)])].,is not connected.)])]
 &FIELD [grab(v(FIELDS),[u(#{core}/WORD,%0)]*)]
@@ -53,6 +53,7 @@
 &HELP_WHERE $where
   the places where the players are
   $where <player> tells where one player is.
+  (ooc) after a place: one is out of character there, see $help $ooc/go. (rp) after a name: this player looks for a scene, see $help $rp.
 &HELP_FINGER $finger <player>
   what a player tells about themselves, and when they were last seen
   $finger/set <field>=<text>: tell something about yourself.
