@@ -1003,6 +1003,25 @@ def scenes(wizard, port, number):
 
     joe.see("$last", "needs more: .*\\$last <player>", r"\$help \$last")
 
+    yield "the clocks"
+    objects = build.read_sources()
+    systems = wizard.value(f"get({number('core')}/SYSTEMS)").split()
+
+    for when in ("at the beginning", "after a restart"):
+        for one in systems:
+            entries = "\n".join(wizard.command(f"@crontab {one}"))
+
+            for name, wanted in (("CLEAN_WEEK", "17 5 * * 0"), ("TICK", wizard.value(f"xget({one},EVERY)"))):
+                if wizard.value(f"hasattrp({one},{name})") == "1" and entries.count(f"/{name}: {wanted}\n") != 1:
+                    raise Failure(f"{when}, {name} of {wizard.value(f'name({one})')} does not run once: {entries}")
+
+        if when == "at the beginning":
+            # What @admin has set is lost by a restart
+            master = wizard.value("config(master_room)")
+            wizard.command("@restart")
+            time.sleep(1.5)
+            wizard.command(f"@admin master_room={master.strip('#')}")
+
     yield "data of destroyed players"
     ann.see("$finger/set plan=Leave", "Field saved: Plan")
     who = number("who")
@@ -1013,6 +1032,19 @@ def scenes(wizard, port, number):
 
     if int(wizard.value(f"words(lattr({who}/DP_*))")) != int(before) - 1:
         raise Failure("the data of a destroyed player are still there")
+
+    # The cleaning does not take the code for data
+    for one in systems:
+        wizard.command(f"@trigger {one}/CLEAN_WEEK")
+
+    time.sleep(0.5)
+
+    for one in systems:
+        code = objects[wizard.value(f"get({one}/{build.KEY})")].attributes
+        lost = [name for name in wizard.value(f"trim(squish(iter(get({one}/{build.NAMES}),ifelse(hasattr({one},%i0),,%i0))))").split() if code[name][0]]
+
+        if lost:
+            raise Failure(f"the cleaning of {wizard.value(f'name({one})')} removed {lost}")
 
 
 def play(wizard, port, number, label):

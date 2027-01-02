@@ -427,10 +427,12 @@ def install(game, objects, say=print):
             if game.value(f"haspower({number},{power})") != "1":
                 wizard.setdefault(f"@power ##={power}", []).append(number)
 
-        if "STARTUP" in thing.attributes:
-            game.command(f"@trigger {number}/STARTUP")
-
         say(f"{thing.name}: {len(thing.attributes)} attributes")
+
+    # At the end: the clocks of the systems need all of them
+    for key, thing in objects.items():
+        if "STARTUP" in thing.attributes and key in numbers:
+            game.command(f"@trigger #{numbers[key]}/STARTUP")
 
     return [f"@dolist {' '.join(numbers)}={{{command}}}" for command, numbers in wizard.items()]
 

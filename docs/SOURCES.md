@@ -28,7 +28,8 @@
 
 - **No wizard.** A system does what its owner can do, with `long_fingers` at most. The only exception is the mover of `62-stage.mush`, with `tel_anything`: it has no command, and its `CARRY` is not visual. Call it only for a player who asked to move, and never with a player or a room that somebody else chose for them.
 - **The text of a player is never evaluated.** Use `%0` and `%i0`, not `##` nor `#$`, which put the text in the code before it runs. Store with `set()`.
-- **The data are on the object of the system**, in `D<letter>_<number>_<creation>`: `u(#{core}/ID,<object>)` gives the end of this name. A number is used again after `@destroy`, so the date of creation is needed. The parent of the systems erases once a week the data of what no longer exists.
+- **The data are on the object of the system**, in `D<letter>_<number>_<creation>`: `u(#{core}/ID,<object>)` gives the end of this name. A number is used again after `@destroy`, so the date of creation is needed. The parent of the systems erases once a week the data of what no longer exists. `D<letter>_` and a number is thus for the data only.
+- **A system that needs a clock** has `EVERY`, as `@cron` wants it, and `TICK`. The `STARTUP` of the parent of the systems begins them all: the server does not run a `STARTUP` that is inherited.
 - **Do not do again what the server does.** Look in `help commands list` and `help function list` first.
 - A command begins with `$`, and has a page in `$help` and a scene in the tests.
 - A command has 2500 functions at most. Give a limit to each list, and measure the full list in the tests, as they do for the calendar.
